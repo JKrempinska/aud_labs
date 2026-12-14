@@ -7837,97 +7837,30 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-1-%5BTheory%5D-(Linear-autoencoder-$%5Cequiv$-PCA)">Problem 1 [Theory] (Linear autoencoder $\equiv$ PCA)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(Linear-autoencoder-$%5Cequiv$-PCA)">¶</a></h3><p><strong>Task:</strong>
-For a linear autoencoder with tied weights and squared reconstruction loss, show that the optimal encoder spans the same subspace as the top principal components. State where the equivalence breaks once nonlinearities are added.</p>
+<h3 id="Problem-1-%5BTheory%5D-(Linear-autoencoder-$%5Cequiv$-PCA)">Problem 1 [Theory] (Linear autoencoder $\equiv$ PCA)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(Linear-autoencoder-$%5Cequiv$-PCA)">¶</a></h3><p><strong>Task:</strong> For a linear autoencoder with tied weights and squared reconstruction loss, show that the optimal encoder spans the same subspace as the top principal components. State where the equivalence breaks once nonlinearities are added.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Column-Centred Data Matrix:</strong> Let $X \in \mathbb{R}^{n \times d}$ contain $n$ observations $x_i^\top \in \mathbb{R}^{1 \times d}$ stacked as rows, with zero column means:
-$$\frac{1}{n} \mathbf{1}_n^\top X = \mathbf{0}_d^\top \iff \sum_{i=1}^n x_i = \mathbf{0}_d$$
-<em>(Remark: If a decoder bias $b \in \mathbb{R}^d$ were included, differentiating $\sum_i \|x_i - (WW^\top x_i + b)\|_2^2$ with respect to $b$ gives $b^* = (I_d - WW^\top)\bar{x} = \mathbf{0}_d$ for centred data.)</em></li>
-<li><strong>Full Singular Value Decomposition (SVD):</strong>
-$$X = U \Sigma V^\top$$
-where $U \in \mathbb{R}^{n \times n}$ and $V = [v_1, \dots, v_d] \in \mathbb{R}^{d \times d}$ are orthogonal ($U^\top U = I_n$, $V^\top V = V V^\top = I_d$), and $\Sigma \in \mathbb{R}^{n \times d}$ is rectangular diagonal with singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r \ge 0$ ($r = \min(n, d)$). Define $\sigma_j = 0$ for $r &lt; j \le d$. As shown in Problem Set 1 (Problem 4), the top-$k$ right singular vectors $V_k = [v_1, \dots, v_k] \in \mathbb{R}^{d \times k}$ are the top-$k$ eigenvectors of the sample covariance $C = \frac{1}{n} X^\top X$ (eigenvalues $\lambda_j = \sigma_j^2 / n$).</li>
-<li><strong>Bottleneck Dimension &amp; Spectral Gap:</strong> Let $1 \le k &lt; r$ and assume a strict spectral gap $\sigma_k &gt; \sigma_{k+1} \ge 0$ (in particular $\sigma_k &gt; 0$), so the top-$k$ principal subspace $\mathcal{V}_k = \operatorname{span}\{v_1, \dots, v_k\}$ is unique.</li>
-<li><strong>Tied-Weight Linear Autoencoder:</strong> Parameterized by a single unconstrained weight matrix $W \in \mathbb{R}^{d \times k}$:<ul>
-<li><strong>Encoder:</strong> $z_i = W^\top x_i \in \mathbb{R}^k$ (in matrix form $Z = X W \in \mathbb{R}^{n \times k}$).</li>
-<li><strong>Tied Decoder:</strong> $\hat{x}_i = W z_i = W W^\top x_i \in \mathbb{R}^d$ (in matrix form $\hat{X} = Z W^\top = X W W^\top \in \mathbb{R}^{n \times d}$).
-Notice we do <strong>not</strong> constrain $W^\top W = I_k$ a priori; we prove that orthonormality emerges automatically from minimizing the squared reconstruction loss.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $X \in \mathbb{R}^{n \times d}$ be column-centred ($\frac{1}{n}\mathbf{1}_n^\top X = \mathbf{0}_d^\top$; any decoder bias would vanish at optimality since $b^* = (I_d - WW^\top)\bar{x} = \mathbf{0}$) with full SVD $X = U\Sigma V^\top$ ($U \in \mathbb{R}^{n \times n}$, $V = [v_1, \dots, v_d] \in \mathbb{R}^{d \times d}$ orthogonal; $\sigma_1 \ge \dots \ge \sigma_r \ge 0$, $r = \min(n, d)$, $\sigma_j = 0$ for $j &gt; r$). Fix bottleneck dimension $1 \le k &lt; r$ with spectral gap $\sigma_k &gt; \sigma_{k+1} \ge 0$ (so $\sigma_k &gt; 0$ and $\mathcal{V}_k = \operatorname{span}\{v_1, \dots, v_k\}$ is unique). Consider an unconstrained tied-weight linear autoencoder parameterized by $W \in \mathbb{R}^{d \times k}$: encoder $Z = XW$, tied decoder $\hat{X} = Z W^\top = X W W^\top$, and loss $\mathcal{L}(W) = \|X - X W W^\top\|_F^2$.</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Orthogonal block decomposition via SVD of $W$.</strong> Write the thin SVD $W = Q_W S_W R_W^\top$, where $Q_W = [q_1, \dots, q_k] \in \mathbb{R}^{d \times k}$ has orthonormal columns ($Q_W^\top Q_W = I_k$), $S_W = \operatorname{diag}(s_1, \dots, s_k)$ ($s_j \ge 0$), and $R_W \in O(k)$. Then $W W^\top = Q_W S_W^2 Q_W^\top$ (note $R_W$ cancels). Extend $Q_W$ to an orthogonal matrix $Q = [Q_W, Q_\perp] \in O(d)$. By orthogonal invariance of the Frobenius norm:
+$$\mathcal{L}(W) = \bigl\|(X - X Q_W S_W^2 Q_W^\top)\,[Q_W, Q_\perp]\bigr\|_F^2 = \underbrace{\|X Q_W (I_k - S_W^2)\|_F^2}_{\sum_{j=1}^k (1 - s_j^2)^2 \|X q_j\|_2^2 \;\ge\; 0} + \underbrace{\|X Q_\perp\|_F^2}_{\mathcal{L}_\perp(Q_W)}.$$</p>
 </li>
-<li><strong>Squared Reconstruction Loss:</strong>
-$$\mathcal{L}(W) = \sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2 = \|X - X W W^\top\|_F^2$$</li>
+<li><p><strong>Automatic orthonormality ($S_W^* = I_k$).</strong> For any fixed $Q_W$, $\mathcal{L}_\perp(Q_W)$ is independent of $S_W$, while the first term is minimized to $0$ by setting $s_j = 1$ for all $j$ (necessary whenever $X q_j \ne \mathbf{0}$, which holds on $\mathcal{V}_k$ since $\sigma_k &gt; 0$). Thus orthonormality $(W^*)^\top W^* = I_k$ emerges automatically from optimality.</p>
+</li>
+<li><p><strong>Optimal subspace $\operatorname{col}(W^*) = \mathcal{V}_k$.</strong> Since $Q_\perp Q_\perp^\top = I_d - Q_W Q_W^\top$:
+$$\mathcal{L}_\perp(Q_W) = \operatorname{Tr}(X^\top X) - \operatorname{Tr}(Q_W^\top X^\top X Q_W).$$
+Set $M = V^\top Q_W \in \mathbb{R}^{d \times k}$ ($M^\top M = I_k$) and $c_j = \sum_{l=1}^k M_{jl}^2 \in [0, 1]$ with $\sum_{j=1}^d c_j = k$. Using $X^\top X = V(\Sigma^\top\Sigma)V^\top$ and $\sum_{j=1}^k (1 - c_j) = \sum_{j=k+1}^d c_j$:
+$$\sum_{j=1}^k \sigma_j^2 - \operatorname{Tr}(Q_W^\top X^\top X Q_W) = \sum_{j=1}^k \sigma_j^2(1 - c_j) - \sum_{j=k+1}^d \sigma_j^2 c_j \ge (\sigma_k^2 - \sigma_{k+1}^2)\sum_{j=k+1}^d c_j \ge 0.$$
+Because $\sigma_k &gt; \sigma_{k+1}$, equality holds <strong>if and only if</strong> $c_j = 0$ for all $j &gt; k$ (so $Q_W^* = V_k \tilde{R}$ for $\tilde{R} \in O(k)$). Combining with $S_W^* = I_k$ gives
+$$W^* = V_k R \quad (R = \tilde{R}R_W^\top \in O(k)), \qquad \operatorname{col}(W^*) = \mathcal{V}_k, \qquad \mathcal{L}(W^*) = \sum_{j=k+1}^d \sigma_j^2.$$
+<em>(Rotational ambiguity: $W^*$ spans the exact top-$k$ PCA subspace, though its individual columns are rotated by $R \in O(k)$ rather than ordered/uncorrelated like PCA; untied weights expand this freedom from $O(k)$ to $\mathrm{GL}_k(\mathbb{R})$.)</em> $\blacksquare$</p>
+</li>
 </ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><p><strong>Proposition 1.1 (Equivalence of Optimal Tied Linear Autoencoder and Top-$k$ PCA Subspace):</strong>
-Every global minimizer $W^* \in \mathbb{R}^{d \times k}$ of $\mathcal{L}(W) = \|X - X W W^\top\|_F^2$ satisfies:</p>
-<ol>
-<li>$(W^*)^\top W^* = I_k$ (the encoder columns are automatically orthonormal), and</li>
-<li>$W^* = V_k R$ for some orthogonal matrix $R \in O(k)$ ($R^\top R = R R^\top = I_k$).</li>
-</ol>
-<p>Consequently, the column space of the optimal encoder weights coincides identically with the top-$k$ principal subspace:
-$$\operatorname{col}(W^*) = \operatorname{span}\{v_1, \dots, v_k\} = \mathcal{V}_k, \qquad \min_{W \in \mathbb{R}^{d \times k}} \mathcal{L}(W) = \sum_{j=k+1}^d \sigma_j^2$$</p>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Thin-SVD-of-the-Tied-Weight-Matrix-$W$">Step 1: Thin SVD of the Tied Weight Matrix $W$<a class="anchor-link" href="#Step-1:-Thin-SVD-of-the-Tied-Weight-Matrix-$W$">¶</a></h4><p>Write the thin singular value decomposition of any candidate matrix $W \in \mathbb{R}^{d \times k}$:
-$$W = Q_W S_W R_W^\top$$
-where:</p>
-<ul>
-<li>$Q_W = [q_1, \dots, q_k] \in \mathbb{R}^{d \times k}$ has orthonormal columns ($Q_W^\top Q_W = I_k$),</li>
-<li>$S_W = \operatorname{diag}(s_1, \dots, s_k) \in \mathbb{R}^{k \times k}$ with $s_1 \ge \dots \ge s_k \ge 0$,</li>
-<li>$R_W \in \mathbb{R}^{k \times k}$ is orthogonal ($R_W^\top R_W = R_W R_W^\top = I_k$).</li>
+<h4 id="Where-the-Equivalence-Breaks-Once-Nonlinearities-Are-Added">Where the Equivalence Breaks Once Nonlinearities Are Added<a class="anchor-link" href="#Where-the-Equivalence-Breaks-Once-Nonlinearities-Are-Added">¶</a></h4><ul>
+<li><strong>Curved manifolds vs. flat subspaces:</strong> Multi-layer nonlinear encoders and decoders $\hat{x} = g_\theta(f_\phi(x))$ approximate curved $k$-dimensional manifolds and achieve strictly lower MSE than rank-$k$ PCA ($\mathcal{L}_{\mathrm{NL}} &lt; \sum_{j=k+1}^d \sigma_j^2$). <em>(Note: a nonlinearity in the encoder alone with a linear decoder still outputs inside $\operatorname{col}(W)$, so escaping the linear subspace requires decoder nonlinearity, while encoder activations like ReLU/sigmoid already break linear symmetry by restricting latent coordinates.)</em></li>
+<li><strong>Non-convexity:</strong> Unlike linear autoencoders—whose only non-global critical points are strict saddles (Baldi &amp; Hornik, 1989)—nonlinear autoencoders have suboptimal local minima and initialization sensitivity.</li>
+<li><strong>Loss of orthogonality, nesting, and rank regularization:</strong> Learned latent features are entangled and non-nested across $k$, and overparameterized nonlinear autoencoders can memorize training points unless explicitly regularized (denoising, sparse, or variational bottlenecks).</li>
 </ul>
-<p>Forming the tied reconstruction operator $W W^\top$:
-$$W W^\top = (Q_W S_W R_W^\top)(R_W S_W Q_W^\top) = Q_W S_W (R_W^\top R_W) S_W Q_W^\top = Q_W S_W^2 Q_W^\top$$
-Notice that $R_W$ cancels identically from $W W^\top$, immediately showing that $\mathcal{L}(W R) = \mathcal{L}(W)$ for any $R \in O(k)$ (rotational invariance in latent space).</p>
-<h4 id="Step-2:-Orthogonal-Decomposition-of-the-Reconstruction-Loss">Step 2: Orthogonal Decomposition of the Reconstruction Loss<a class="anchor-link" href="#Step-2:-Orthogonal-Decomposition-of-the-Reconstruction-Loss">¶</a></h4><p>Complete the orthonormal columns of $Q_W$ to a full orthogonal basis $Q = [Q_W, Q_\perp] \in \mathbb{R}^{d \times d}$, where $Q_\perp \in \mathbb{R}^{d \times (d-k)}$ satisfies $Q_\perp^\top Q_\perp = I_{d-k}$ and $Q_W^\top Q_\perp = \mathbf{0}$.
-Because the Frobenius norm is invariant under right multiplication by an orthogonal matrix ($\|A Q\|_F^2 = \|A\|_F^2$):
-$$\mathcal{L}(W) = \|X - X Q_W S_W^2 Q_W^\top\|_F^2 = \bigl\|(X - X Q_W S_W^2 Q_W^\top)\,[Q_W, \, Q_\perp]\bigr\|_F^2$$
-Evaluate the two horizontal blocks separately using $Q_W^\top Q_W = I_k$ and $Q_W^\top Q_\perp = \mathbf{0}$:</p>
-<ul>
-<li>First block ($n \times k$): $X Q_W - X Q_W S_W^2 (Q_W^\top Q_W) = X Q_W (I_k - S_W^2)$.</li>
-<li>Second block ($n \times (d - k)$): $X Q_\perp - X Q_W S_W^2 (Q_W^\top Q_\perp) = X Q_\perp$.</li>
-</ul>
-<p>Since the squared Frobenius norm of a partitioned matrix equals the sum of squared Frobenius norms of its blocks:
-$$\mathcal{L}(W) = \underbrace{\|X Q_W (I_k - S_W^2)\|_F^2}_{\mathcal{L}_{\parallel}(Q_W, S_W)} + \underbrace{\|X Q_\perp\|_F^2}_{\mathcal{L}_{\perp}(Q_W)}$$</p>
-<h4 id="Step-3:-Exact-Minimization-over-Singular-Values-$S_W$-(Automatic-Orthonormality)">Step 3: Exact Minimization over Singular Values $S_W$ (Automatic Orthonormality)<a class="anchor-link" href="#Step-3:-Exact-Minimization-over-Singular-Values-$S_W$-(Automatic-Orthonormality)">¶</a></h4><p>Expanding the first non-negative term column-by-column:
-$$\mathcal{L}_{\parallel}(Q_W, S_W) = \sum_{j=1}^k (1 - s_j^2)^2 \|X q_j\|_2^2 \ge 0$$
-For any fixed subspace basis $Q_W$, $\mathcal{L}_{\perp}(Q_W)$ does not depend on $S_W$, while $\mathcal{L}_{\parallel}(Q_W, S_W)$ is minimized to $0$ by setting $s_j = 1$ for all $j = 1, \dots, k$ (i.e., $S_W = I_k$). Moreover, whenever $X q_j \neq \mathbf{0}$ for every $j \in \{1, \dots, k\}$ (which holds strictly at the optimal subspace because $\sigma_k &gt; 0$), $s_j = 1$ is <strong>necessary</strong> for $\mathcal{L}_{\parallel} = 0$.</p>
-<h4 id="Step-4:-Exact-Minimization-over-the-$k$-Dimensional-Subspace-$Q_W$">Step 4: Exact Minimization over the $k$-Dimensional Subspace $Q_W$<a class="anchor-link" href="#Step-4:-Exact-Minimization-over-the-$k$-Dimensional-Subspace-$Q_W$">¶</a></h4><p>Using $Q_W Q_W^\top + Q_\perp Q_\perp^\top = I_d$, rewrite the second term $\mathcal{L}_{\perp}(Q_W)$:
-$$\mathcal{L}_{\perp}(Q_W) = \operatorname{Tr}(Q_\perp^\top X^\top X Q_\perp) = \operatorname{Tr}\bigl(X^\top X (I_d - Q_W Q_W^\top)\bigr) = \operatorname{Tr}(X^\top X) - \operatorname{Tr}(Q_W^\top X^\top X Q_W)$$
-Define $M = V^\top Q_W \in \mathbb{R}^{d \times k}$, which satisfies $M^\top M = Q_W^\top V V^\top Q_W = I_k$. Let $c_j = \sum_{l=1}^k M_{jl}^2$ be the squared norm of the $j$-th row of $M$. Extending $M$ to a $d \times d$ orthogonal matrix shows $0 \le c_j \le 1$ for every $j$, and $\sum_{j=1}^d c_j = \operatorname{Tr}(M^\top M) = k$.
-Substituting $X^\top X = V (\Sigma^\top \Sigma) V^\top$:
-$$\operatorname{Tr}(Q_W^\top X^\top X Q_W) = \operatorname{Tr}\bigl(M^\top (\Sigma^\top \Sigma) M\bigr) = \sum_{j=1}^d \sigma_j^2 c_j$$
-Comparing against $\sum_{j=1}^k \sigma_j^2$:
-$$\sum_{j=1}^k \sigma_j^2 - \sum_{j=1}^d \sigma_j^2 c_j = \sum_{j=1}^k \sigma_j^2 (1 - c_j) - \sum_{j=k+1}^d \sigma_j^2 c_j \ge \sigma_k^2 \sum_{j=1}^k (1 - c_j) - \sigma_{k+1}^2 \sum_{j=k+1}^d c_j$$
-Since $\sum_{j=1}^k (1 - c_j) = k - \sum_{j=1}^k c_j = \sum_{j=k+1}^d c_j$:
-$$\sum_{j=1}^k \sigma_j^2 - \sum_{j=1}^d \sigma_j^2 c_j \ge (\sigma_k^2 - \sigma_{k+1}^2) \sum_{j=k+1}^d c_j \ge 0$$
-Because $\sigma_k &gt; \sigma_{k+1}$, equality holds <strong>if and only if</strong> $\sum_{j=k+1}^d c_j = 0$, which forces $c_j = 0$ for all $j &gt; k$ (hence $M_{jl} = 0$ for all $j &gt; k$) and $c_j = 1$ for all $j \le k$. Thus $Q_W^* = V_k \tilde{R}$ for some orthogonal $\tilde{R} \in O(k)$.</p>
-<h4 id="Step-5:-Combining-Both-Optimality-Conditions">Step 5: Combining Both Optimality Conditions<a class="anchor-link" href="#Step-5:-Combining-Both-Optimality-Conditions">¶</a></h4><p>At any global minimizer $W^* = Q_W^* S_W^* R_W^\top$:</p>
-<ol>
-<li>Since $\operatorname{col}(Q_W^*) = \mathcal{V}_k$ and $\sigma_k &gt; 0$, we have $\|X q_j\|_2 \ge \sigma_k &gt; 0$ for all $j = 1, \dots, k$, forcing $S_W^* = I_k$ uniquely.</li>
-<li>Setting $R = \tilde{R} R_W^\top \in O(k)$ yields:
-$$W^* = V_k R, \qquad (W^*)^\top W^* = R^\top V_k^\top V_k R = I_k, \qquad \operatorname{col}(W^*) = \operatorname{col}(V_k) = \mathcal{V}_k$$
-with minimum squared reconstruction error:
-$$\mathcal{L}(W^*) = 0 + \sum_{j=1}^d \sigma_j^2 - \sum_{j=1}^k \sigma_j^2 = \sum_{j=k+1}^d \sigma_j^2$$
-<em>(Note on rotational ambiguity vs. PCA: Although the encoder spans the exact top-$k$ PCA subspace, the individual columns of $W^*$ are an arbitrary orthogonal rotation $V_k R$ of the eigenvectors rather than ordered, uncorrelated principal axes. For untied linear weights $\hat{X} = X W_1 W_2$, the freedom expands from $O(k)$ to all invertible matrices $\mathrm{GL}_k(\mathbb{R})$ via $W_1 = V_k G$, $W_2 = G^{-1} V_k^\top$.)</em> $\blacksquare$</li>
-</ol>
-<hr/>
-<h3 id="Where-the-Equivalence-Breaks-Once-Nonlinearities-Are-Added">Where the Equivalence Breaks Once Nonlinearities Are Added<a class="anchor-link" href="#Where-the-Equivalence-Breaks-Once-Nonlinearities-Are-Added">¶</a></h3><ol>
-<li><strong>Curved Manifolds vs. Flat Affine Subspaces:</strong>
-A linear autoencoder restricts reconstructions $\hat{x}$ to a $k$-dimensional linear subspace $\operatorname{col}(W) \subset \mathbb{R}^d$. Adding nonlinear activations (e.g., ReLU, GELU, $\tanh$, sigmoid) across multi-layer encoders and decoders $\hat{x} = g_\theta(f_\phi(x))$ enables universal approximation of curved $k$-dimensional manifolds (such as Swiss rolls, articulated poses, or handwritten digit strokes), achieving strictly lower reconstruction error than rank-$k$ PCA ($\mathcal{L}_{\mathrm{NL}} &lt; \sum_{j=k+1}^d \sigma_j^2$).
-<em>(Subtle distinction: a single nonlinearity placed only in the encoder while keeping a linear decoder $\hat{x} = W \sigma(W^\top x)$ still restricts outputs to the flat subspace $\operatorname{col}(W)$, so escaping the linear subspace strictly requires nonlinearity in the decoder as well; meanwhile, encoder-only activations like ReLU or sigmoid already break exact linear equivalence by constraining latent coordinates to a non-negative cone or hypercube.)</em></li>
-<li><strong>Loss of Global Landscape Guarantees (Local Minima):</strong>
-For linear autoencoders, Baldi &amp; Hornik (1989) proved that all critical points other than the global PCA minimum are strict saddle points (no spurious local minima). With nonlinear activations, the optimization surface becomes genuinely non-convex with suboptimal local minima and strong sensitivity to initialization and learning rate.</li>
-<li><strong>Loss of Orthogonality, Decorrelation, and Nesting:</strong>
-PCA produces nested, orthogonal, variance-ordered directions (the optimal rank-$k$ basis is a prefix of the rank-$(k+1)$ basis). Nonlinear autoencoders produce entangled, non-orthogonal, non-nested latent coordinates that generally change completely when $k$ is altered.</li>
-<li><strong>Overcapacity / Identity Memorization:</strong>
-Unlike PCA (which compresses purely by rank truncation), a high-capacity nonlinear autoencoder can memorize arbitrary training points or approximate the identity function even through a small bottleneck if insufficiently regularized, motivating explicit regularization (denoising, sparse, contractive, or variational autoencoders).</li>
-</ol>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Rank-1 Bottleneck ($k = 1$):</strong> $O(1) = \{-1, +1\}$, so $W^* = \pm v_1$ recovers the top principal component up to sign with $\mathcal{L}(W^*) = \sum_{j=2}^d \sigma_j^2$.</li>
-<li><strong>Full-Rank Bottleneck ($k = d$):</strong> $W^* = V R$ ($R \in O(d)$), giving $W^* (W^*)^\top = I_d$ and $\mathcal{L}(W^*) = 0$.</li>
-<li><strong>Scaling Test ($W = c V_k$):</strong> Substituting $S_W = c I_k$ into Step 2 gives $\mathcal{L}(c V_k) = (1 - c^2)^2 \sum_{j=1}^k \sigma_j^2 + \sum_{j=k+1}^d \sigma_j^2$, confirming strict minimization at $c = \pm 1$.</li>
-</ol>
+<p><em>Edge checks:</em> $k = 1 \implies W^* = \pm v_1$; $k = d \implies W^*(W^*)^\top = I_d$, $\mathcal{L} = 0$; $W = c V_k \implies \mathcal{L} = (1-c^2)^2\sum_{j=1}^k \sigma_j^2 + \sum_{j=k+1}^d \sigma_j^2$, uniquely minimized at $c = \pm 1$.</p>
 </div>
 </div>
 </div>
@@ -7938,88 +7871,33 @@ Unlike PCA (which compresses purely by rank truncation), a high-capacity nonline
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-2-%5BTheory%5D-(Contrastive-learning-&amp;-InfoNCE)">Problem 2 [Theory] (Contrastive learning &amp; InfoNCE)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Contrastive-learning-&amp;-InfoNCE)">¶</a></h3><p><strong>Task:</strong>
-Write the InfoNCE loss for a positive pair among $N$ candidates, derive its gradient w.r.t. the query embedding, and explain the role of the temperature $\tau$. State in what sense InfoNCE lower-bounds mutual information.</p>
+<h3 id="Problem-2-%5BTheory%5D-(Contrastive-learning-&amp;-InfoNCE)">Problem 2 [Theory] (Contrastive learning &amp; InfoNCE)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Contrastive-learning-&amp;-InfoNCE)">¶</a></h3><p><strong>Task:</strong> Write the InfoNCE loss for a positive pair among $N$ candidates, derive its gradient w.r.t. the query embedding, and explain the role of the temperature $\tau$. State in what sense InfoNCE lower-bounds mutual information.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Query &amp; Candidate Embeddings:</strong> Let $q \in \mathbb{R}^d$ be the query (anchor) embedding and let $\mathcal{K} = \{k_1, k_2, \dots, k_N\} \subset \mathbb{R}^d$ be $N \ge 1$ candidate key embeddings consisting of:<ul>
-<li>One positive key $k_+ = k_1$ drawn from the joint distribution $(Q, K_1) \sim p(q, k)$ (i.e., $K_1 \sim p(k \mid q)$), and</li>
-<li>$N - 1$ negative keys $K_2, \dots, K_N \stackrel{\text{i.i.d.}}{\sim} p(k)$ drawn independently from the marginal distribution $p(k)$.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $q \in \mathbb{R}^d$ be the query embedding and $\{k_1, \dots, k_N\} \subset \mathbb{R}^d$ ($N \ge 1$) be candidates consisting of one positive $k_+ = k_1$ drawn from $(Q, K_1) \sim p(q, k)$ and $N - 1$ independent negatives $K_2, \dots, K_N \stackrel{\text{i.i.d.}}{\sim} p(k)$. Let $\tau &gt; 0$ be the temperature, critic $f(q, k_i) = \exp(q^\top k_i / \tau) &gt; 0$, and softmax probabilities $p_i = \frac{\exp(q^\top k_i / \tau)}{\sum_{j=1}^N \exp(q^\top k_j / \tau)}$ ($\sum_i p_i = 1$).</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>InfoNCE loss and gradient w.r.t. $q$.</strong> The $N$-way InfoNCE loss (van den Oord et al., 2018) is
+$$\mathcal{L}_{\mathrm{InfoNCE}} = -\log \frac{\exp(q^\top k_+ / \tau)}{\sum_{j=1}^N \exp(q^\top k_j / \tau)} = -\frac{q^\top k_+}{\tau} + \log \sum_{j=1}^N \exp\!\left(\frac{q^\top k_j}{\tau}\right).$$
+Differentiating both terms with respect to $q$ via the chain rule:
+$$\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} = -\frac{1}{\tau} k_+ + \frac{1}{\sum_l \exp(q^\top k_l / \tau)} \sum_{j=1}^N \exp\!\left(\frac{q^\top k_j}{\tau}\right)\frac{k_j}{\tau} = \frac{1}{\tau}\left(\sum_{j=1}^N p_j k_j - k_+\right) = \frac{1}{\tau}\left[-(1 - p_+) k_+ + \sum_{j \neq +} p_j k_j\right].$$
+In gradient descent ($-\nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$), $q$ is pulled toward $k_+$ with weight $(1 - p_+)/\tau$ and pushed away from each negative $k_j$ with weight $p_j/\tau$. <em>(For $\ell_2$-normalized embeddings $q = \tilde{q}/\|\tilde{q}\|_2$, the chain rule projects onto the tangent plane of $\mathbb{S}^{d-1}$: $\nabla_{\tilde{q}}\mathcal{L} = \frac{1}{\|\tilde{q}\|_2}(I_d - qq^\top)\nabla_q \mathcal{L}$.)</em></p>
 </li>
-<li><strong>Similarity &amp; Temperature:</strong> Let $\tau &gt; 0$ be the temperature hyperparameter. In standard contrastive frameworks (SimCLR, MoCo, CLIP), embeddings are $\ell_2$-normalized ($\|q\|_2 = \|k_i\|_2 = 1$) so the similarity is cosine similarity $q^\top k_i$; below we derive $\nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$ with respect to $q$ directly (holding $\|q\|_2 = 1$ or general $q \in \mathbb{R}^d$), and also state the exact chain-rule projection for pre-normalized embeddings $\tilde{q}$ where $q = \tilde{q}/\|\tilde{q}\|_2$.</li>
-<li><strong>Critic &amp; Softmax Probabilities:</strong> Define the positive critic score $f(q, k_i) = \exp(q^\top k_i / \tau) &gt; 0$ and the normalized candidate probabilities:
-$$p_i = \frac{\exp(q^\top k_i / \tau)}{\sum_{j=1}^N \exp(q^\top k_j / \tau)}, \qquad i \in \{1, \dots, N\}, \qquad \sum_{i=1}^N p_i = 1$$</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Proposition 2.1 (InfoNCE Loss — van den Oord et al., 2018):</strong>
-The InfoNCE loss for identifying the positive pair $(q, k_+)$ among $N$ candidates is the $N$-way categorical cross-entropy:
-$$\mathcal{L}_{\mathrm{InfoNCE}}\bigl(q, \{k_i\}_{i=1}^N\bigr) = -\log \frac{\exp(q^\top k_+ / \tau)}{\sum_{j=1}^N \exp(q^\top k_j / \tau)} = -\frac{q^\top k_+}{\tau} + \log \sum_{j=1}^N \exp\!\left(\frac{q^\top k_j}{\tau}\right)$$</p>
-</li>
-<li><p><strong>Proposition 2.2 (Gradient with Respect to Query Embedding $q$):</strong>
-$$\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} = \frac{1}{\tau}\left(\sum_{j=1}^N p_j k_j - k_+\right) = \frac{1}{\tau}\left[-(1 - p_+) k_+ + \sum_{j \neq +} p_j k_j\right]$$
-If $q = \tilde{q} / \|\tilde{q}\|_2$ is $\ell_2$-normalized from a raw encoder output $\tilde{q} \neq \mathbf{0}$, then by the chain rule:
-$$\nabla_{\tilde{q}} \mathcal{L}_{\mathrm{InfoNCE}} = \frac{1}{\|\tilde{q}\|_2}(I_d - q q^\top)\,\nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$$</p>
-</li>
-<li><p><strong>Proposition 2.3 (Exact Non-Asymptotic Mutual Information Lower Bound — van den Oord et al., 2018; Poole et al., 2019):</strong>
-For <strong>every</strong> finite $N \ge 1$ and <strong>every</strong> positive critic $f(q, k) &gt; 0$ (in particular $f(q, k) = \exp(q^\top k / \tau)$), the expected InfoNCE loss lower-bounds the mutual information $I(Q; K)$:
-$$I(Q; K) \ge \log N - \mathbb{E}_{p(q, k_1)\prod_{j=2}^N p(k_j)}\!\left[\mathcal{L}_{\mathrm{InfoNCE}}\right]$$
-Consequently, minimizing $\mathbb{E}[\mathcal{L}_{\mathrm{InfoNCE}}]$ maximizes a variational lower bound on $I(Q; K)$ capped at $\log N$.</p>
-</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Gradient-of-$%5Cmathcal%7BL%7D_%7B%5Cmathrm%7BInfoNCE%7D%7D$-with-Respect-to-$q$">Step 1: Gradient of $\mathcal{L}_{\mathrm{InfoNCE}}$ with Respect to $q$<a class="anchor-link" href="#Step-1:-Gradient-of-$%5Cmathcal%7BL%7D_%7B%5Cmathrm%7BInfoNCE%7D%7D$-with-Respect-to-$q$">¶</a></h4><p>Write the loss as two terms:
-$$\mathcal{L}_{\mathrm{InfoNCE}} = -\frac{q^\top k_+}{\tau} + \log Z(q), \qquad Z(q) = \sum_{j=1}^N \exp\!\left(\frac{q^\top k_j}{\tau}\right)$$</p>
-<ol>
-<li><strong>Gradient of the positive alignment term:</strong>
-Since $\nabla_q (q^\top k_+) = k_+$:
-$$\nabla_q \left(-\frac{q^\top k_+}{\tau}\right) = -\frac{1}{\tau} k_+$$</li>
-<li><strong>Gradient of the log-partition term:</strong>
-By the chain rule for $\log Z(q)$ and $\nabla_q \exp(q^\top k_j / \tau) = \exp(q^\top k_j / \tau)\,\frac{k_j}{\tau}$:
-$$\nabla_q \log Z(q) = \frac{1}{Z(q)} \sum_{j=1}^N \exp\!\left(\frac{q^\top k_j}{\tau}\right) \frac{k_j}{\tau} = \frac{1}{\tau} \sum_{j=1}^N \frac{\exp(q^\top k_j / \tau)}{\sum_{l=1}^N \exp(q^\top k_l / \tau)}\,k_j = \frac{1}{\tau} \sum_{j=1}^N p_j k_j$$</li>
-<li><strong>Combining both terms and separating positive vs. negative candidates:</strong>
-$$\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} = \frac{1}{\tau}\left(\sum_{j=1}^N p_j k_j - k_+\right) = \frac{1}{\tau}\left[(p_+ - 1) k_+ + \sum_{j \neq +} p_j k_j\right] = \frac{1}{\tau}\left[-(1 - p_+) k_+ + \sum_{j \neq +} p_j k_j\right]$$
-In gradient descent ($q \leftarrow q - \eta \nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$), the update moves along $-\nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$:
-$$-\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} = \underbrace{\frac{1 - p_+}{\tau}\,k_+}_{\text{Attractive pull toward } k_+} \;-\; \underbrace{\frac{1}{\tau} \sum_{j \neq +} p_j k_j}_{\text{Repulsive push away from negatives}}$$
-Notice that since $\sum_{j \neq +} p_j = 1 - p_+$, the total attractive weight equals the sum of all repulsive weights, and each negative $k_j$ pushes $q$ away proportionally to its relative softmax probability $p_j$.</li>
-<li><strong>Chain rule for $\ell_2$-normalized embeddings $q = \tilde{q} / \|\tilde{q}\|_2$:</strong>
-Differentiating $q_a = \tilde{q}_a (\tilde{q}^\top \tilde{q})^{-1/2}$ with respect to $\tilde{q}_b$:
-$$\frac{\partial q_a}{\partial \tilde{q}_b} = \frac{\delta_{ab}}{\|\tilde{q}\|_2} - \frac{\tilde{q}_a \tilde{q}_b}{\|\tilde{q}\|_2^3} = \frac{1}{\|\tilde{q}\|_2}\bigl(\delta_{ab} - q_a q_b\bigr) \implies \frac{\partial q}{\partial \tilde{q}} = \frac{1}{\|\tilde{q}\|_2}(I_d - q q^\top)$$
-Thus $\nabla_{\tilde{q}} \mathcal{L}_{\mathrm{InfoNCE}} = \frac{1}{\|\tilde{q}\|_2}(I_d - q q^\top)\nabla_q \mathcal{L}_{\mathrm{InfoNCE}}$, projecting the gradient onto the tangent plane of the unit sphere $\mathbb{S}^{d-1}$.</li>
-</ol>
-<h4 id="Step-2:-Role-of-the-Temperature-$%5Ctau$">Step 2: Role of the Temperature $\tau$<a class="anchor-link" href="#Step-2:-Role-of-the-Temperature-$%5Ctau$">¶</a></h4><p>Compare the relative repulsive weights assigned to any two negatives $k_j, k_l$:
-$$\frac{p_j}{p_l} = \exp\!\left(\frac{q^\top k_j - q^\top k_l}{\tau}\right)$$</p>
+<li><p><strong>Role of the temperature $\tau$.</strong> The repulsive weight ratio between any two negatives is $\frac{p_j}{p_l} = \exp\bigl(\frac{q^\top k_j - q^\top k_l}{\tau}\bigr)$:</p>
 <ul>
-<li><strong>Small $\tau$ ($\tau \to 0^+$) — Hardness-Aware Concentration:</strong> Small $\tau$ amplifies similarity differences, concentrating the softmax distribution almost entirely on the <strong>hardest negatives</strong> (those with largest $q^\top k_j$). This enforces strong local separation and hyperspherical uniformity (Wang &amp; Liu, 2021). However, excessively small $\tau$ makes gradients large ($O(1/\tau)$) and numerically brittle, and aggressively repels <em>false negatives</em> (semantically related items sampled as negatives), breaking global semantic clusters.</li>
-<li><strong>Large $\tau$ ($\tau \to \infty$) — Uniform Weighting &amp; Gradient Dilution:</strong> Large $\tau$ flattens all $p_j \to 1/N$, treating easy and hard negatives nearly equally while attenuating gradient magnitude as $O(1/\tau)$, slowing convergence and producing poorly separated clusters.</li>
-<li><strong>Practical Balance:</strong> Intermediate temperatures (typically $\tau \in [0.05, 0.2]$ in SimCLR and learned $\tau \approx 0.07$ in CLIP) balance hard-negative mining (uniformity) against tolerance for semantically similar negatives (alignment).</li>
+<li><strong>Small $\tau$:</strong> Concentrates repulsion on the <strong>hardest negatives</strong> (highest $q^\top k_j$), promoting hyperspherical uniformity (Wang &amp; Liu, 2021), but overly small $\tau$ causes large $O(1/\tau)$ gradients and over-penalizes semantically similar <em>false negatives</em>.</li>
+<li><strong>Large $\tau$:</strong> Flattens $p_j \to 1/N$ (uniform negative weighting) and shrinks gradient norms as $O(1/\tau)$, slowing learning and weakening hard-negative discrimination.</li>
+<li>Intermediate $\tau \in [0.05, 0.2]$ balances uniformity against semantic alignment.</li>
 </ul>
-<h4 id="Step-3:-Exact-Derivation-of-the-Mutual-Information-Lower-Bound">Step 3: Exact Derivation of the Mutual Information Lower Bound<a class="anchor-link" href="#Step-3:-Exact-Derivation-of-the-Mutual-Information-Lower-Bound">¶</a></h4><p>Let $p_{\mathrm{true}}(q, k_1, \dots, k_N) = p(q, k_1)\prod_{j=2}^N p(k_j)$ be the data distribution of one positive pair and $N - 1$ independent negatives. For any positive critic $f(q, k) &gt; 0$, define the auxiliary joint distribution:
-$$\tilde{p}(q, k_1, \dots, k_N) = p(q)\left(\prod_{j=1}^N p(k_j)\right) \frac{N\,f(q, k_1)}{\sum_{j=1}^N f(q, k_j)}$$
-First verify that $\tilde{p}$ is a <strong>valid normalized probability distribution</strong>: for any fixed $q$, because $K_1, \dots, K_N \stackrel{\text{i.i.d.}}{\sim} p(k)$ are exchangeable (symmetric under index permutations):
-$$\mathbb{E}_{K_{1:N} \sim p(k)^{\otimes N}}\!\left[\frac{N\,f(q, K_1)}{\sum_{j=1}^N f(q, K_j)}\right] = \sum_{i=1}^N \mathbb{E}_{K_{1:N} \sim p(k)^{\otimes N}}\!\left[\frac{f(q, K_i)}{\sum_{j=1}^N f(q, K_j)}\right] = \mathbb{E}_{K_{1:N} \sim p(k)^{\otimes N}}\!\left[\frac{\sum_{i=1}^N f(q, K_i)}{\sum_{j=1}^N f(q, K_j)}\right] = 1$$
-Integrating over $q \sim p(q)$ gives $\int \tilde{p}(q, k_{1:N})\,\mathrm{d}q\,\mathrm{d}k_{1:N} = 1$.</p>
-<p>Now invoke Gibbs' inequality (non-negativity of KL divergence, $D_{\mathrm{KL}}(p_{\mathrm{true}} \parallel \tilde{p}) \ge 0$):
-$$\begin{aligned}
-0 \;\le\; D_{\mathrm{KL}}\bigl(p_{\mathrm{true}} \parallel \tilde{p}\bigr)
-&amp;= \mathbb{E}_{p_{\mathrm{true}}}\!\left[\log \frac{p(q, k_1)\prod_{j=2}^N p(k_j)}{p(q)\left(\prod_{j=1}^N p(k_j)\right)\frac{N\,f(q, k_1)}{\sum_{j=1}^N f(q, k_j)}}\right] \\
-&amp;= \mathbb{E}_{p(q, k_1)}\!\left[\log \frac{p(q, k_1)}{p(q)p(k_1)}\right] - \log N + \mathbb{E}_{p_{\mathrm{true}}}\!\left[-\log \frac{f(q, k_1)}{\sum_{j=1}^N f(q, k_j)}\right] \\
-&amp;= I(Q; K) - \log N + \mathbb{E}_{p_{\mathrm{true}}}\!\left[\mathcal{L}_{\mathrm{InfoNCE}}\right]
-\end{aligned}$$
-Rearranging immediately yields the exact, non-asymptotic mutual information lower bound:
-$$I(Q; K) \;\ge\; \log N - \mathbb{E}_{p_{\mathrm{true}}}\!\left[\mathcal{L}_{\mathrm{InfoNCE}}\right]$$
-<em>(In what sense it is a lower bound and its tightness limit)</em>:</p>
-<ul>
-<li>At the Bayes-optimal critic $f^*(q, k) \propto \frac{p(k \mid q)}{p(k)} = \frac{p(q, k)}{p(q)p(k)}$ (whose logarithm is $\mathrm{PMI}(q, k)$ up to a constant), $\mathcal{L}_{\mathrm{InfoNCE}}$ achieves its minimum for a given $N$, tightening the bound as $N$ grows.</li>
-<li>However, because $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$ always, the lower bound $\log N - \mathbb{E}[\mathcal{L}_{\mathrm{InfoNCE}}] \le \log N$ can <strong>never exceed $\log N$</strong>. Whenever true $I(Q; K) \gg \log N$, the bound becomes loose unless $N$ (batch size or negative queue size, e.g., MoCo/CLIP) is made very large. $\blacksquare$</li>
-</ul>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>No Negatives ($N = 1$):</strong> $p_+ = 1$, $\mathcal{L}_{\mathrm{InfoNCE}} = -\log 1 = 0$, $\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} = \mathbf{0}$, and the MI bound reduces to $I(Q; K) \ge \log 1 - 0 = 0$.</li>
-<li><strong>Uninformative / Constant Critic ($f(q, k) = c$):</strong> $p_j = 1/N$ for all $j$, $\mathcal{L}_{\mathrm{InfoNCE}} = \log N$, giving the trivial bound $I(Q; K) \ge \log N - \log N = 0$.</li>
-<li><strong>Perfect Classification ($p_+ \to 1, p_{j \neq +} \to 0$):</strong> $\mathcal{L}_{\mathrm{InfoNCE}} \to 0$, $\nabla_q \mathcal{L}_{\mathrm{InfoNCE}} \to \mathbf{0}$, and the MI lower bound saturates at its ceiling $\log N$.</li>
+</li>
+<li><p><strong>Exact mutual information lower bound (van den Oord et al., 2018; Poole et al., 2019).</strong> Let $p_{\mathrm{true}}(q, k_{1:N}) = p(q, k_1)\prod_{j=2}^N p(k_j)$. For any positive critic $f(q, k) &gt; 0$, define the auxiliary distribution
+$$\tilde{p}(q, k_{1:N}) = p(q)\left(\prod_{j=1}^N p(k_j)\right)\frac{N\,f(q, k_1)}{\sum_{j=1}^N f(q, k_j)}.$$
+By exchangeability of $K_1, \dots, K_N \stackrel{\text{i.i.d.}}{\sim} p(k)$, $\mathbb{E}_{K_{1:N}}\!\bigl[\frac{N f(q, K_1)}{\sum_j f(q, K_j)}\bigr] = \mathbb{E}_{K_{1:N}}\!\bigl[\frac{\sum_i f(q, K_i)}{\sum_j f(q, K_j)}\bigr] = 1$, so $\tilde{p}$ is properly normalized. By non-negativity of KL divergence ($D_{\mathrm{KL}}(p_{\mathrm{true}} \parallel \tilde{p}) \ge 0$):
+$$0 \le \mathbb{E}_{p_{\mathrm{true}}}\!\left[\log \frac{p(q, k_1)\prod_{j=2}^N p(k_j)}{p(q)\bigl(\prod_{j=1}^N p(k_j)\bigr)\frac{N f(q, k_1)}{\sum_j f(q, k_j)}}\right] = \underbrace{\mathbb{E}_{p(q, k_1)}\!\left[\log\frac{p(q, k_1)}{p(q)p(k_1)}\right]}_{I(Q; K)} - \log N + \mathbb{E}_{p_{\mathrm{true}}}\bigl[\mathcal{L}_{\mathrm{InfoNCE}}\bigr].$$
+Rearranging yields the exact finite-$N$ variational lower bound:
+$$I(Q; K) \ge \log N - \mathbb{E}_{p_{\mathrm{true}}}\bigl[\mathcal{L}_{\mathrm{InfoNCE}}\bigr].$$
+Minimizing InfoNCE thus maximizes a lower bound on $I(Q; K)$ (tightened at the Bayes-optimal density-ratio critic $f^*(q, k) \propto p(k \mid q)/p(k)$), <strong>subject to a hard ceiling of $\log N$</strong> since $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$ — explaining why contrastive learning benefits from large $N$ (large batches or queues). $\blacksquare$</p>
+</li>
 </ol>
+<p><em>Edge checks:</em> $N = 1$ or constant $f$ gives the trivial bound $I(Q; K) \ge 0$; perfect discrimination ($p_+ \to 1$) gives $\mathcal{L} \to 0$ and saturates the bound at $\log N$.</p>
 </div>
 </div>
 </div>
@@ -8030,93 +7908,38 @@ $$I(Q; K) \;\ge\; \log N - \mathbb{E}_{p_{\mathrm{true}}}\!\left[\mathcal{L}_{\m
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-3-%5BTheory%5D-(Scalable-search:-signed-feature-hashing-&amp;-cosine-LSH)">Problem 3 [Theory] (Scalable search: signed feature hashing &amp; cosine LSH)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Scalable-search:-signed-feature-hashing-&amp;-cosine-LSH)">¶</a></h3><p><strong>Task:</strong>
-For signed feature hashing, show that the hashed inner product is an unbiased estimator of the true inner product and give its variance's dependence on the number of buckets. For cosine LSH with random hyperplanes, show the collision probability is $1 - \theta/\pi$.</p>
+<h3 id="Problem-3-%5BTheory%5D-(Scalable-search:-signed-feature-hashing-&amp;-cosine-LSH)">Problem 3 [Theory] (Scalable search: signed feature hashing &amp; cosine LSH)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Scalable-search:-signed-feature-hashing-&amp;-cosine-LSH)">¶</a></h3><p><strong>Task:</strong> For signed feature hashing, show that the hashed inner product is an unbiased estimator of the true inner product and give its variance's dependence on the number of buckets. For cosine LSH with random hyperplanes, show the collision probability is $1 - \theta/\pi$.</p>
 <hr/>
-<h3 id="Part-A:-Signed-Feature-Hashing-(Weinberger-et-al.,-2009)">Part A: Signed Feature Hashing (Weinberger et al., 2009)<a class="anchor-link" href="#Part-A:-Signed-Feature-Hashing-(Weinberger-et-al.,-2009)">¶</a></h3><h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><ol>
-<li><strong>Input Vectors &amp; Buckets:</strong> Let $x, y \in \mathbb{R}^d$ ($d \ge 1$) and let $m \ge 1$ be the number of hash buckets.</li>
-<li><strong>Hash Functions:</strong><ul>
-<li>Bucket hash $h: \{1, \dots, d\} \to \{1, \dots, m\}$ drawn uniformly and independently across coordinates (2-wise independence suffices for unbiasedness and variance): $\mathbb{P}(h(i) = b) = \frac{1}{m}$ for all $i, b$, and $\mathbb{P}(h(i) = h(j)) = \frac{1}{m}$ for all $i \ne j$.</li>
-<li>Sign hash $\xi: \{1, \dots, d\} \to \{-1, +1\}$ independent of $h$, drawn uniformly and at least 4-wise independently: $\mathbb{P}(\xi(i) = +1) = \mathbb{P}(\xi(i) = -1) = \frac{1}{2}$, so $\mathbb{E}[\xi(i)] = 0$ and $\xi(i)^2 = 1$.</li>
-</ul>
+<h4 id="Part-A:-Signed-Feature-Hashing-(Weinberger-et-al.,-2009)">Part A: Signed Feature Hashing (Weinberger et al., 2009)<a class="anchor-link" href="#Part-A:-Signed-Feature-Hashing-(Weinberger-et-al.,-2009)">¶</a></h4><p><strong>Assumptions &amp; Notation.</strong> Let $x, y \in \mathbb{R}^d$ and $m \ge 1$ buckets. Draw bucket hash $h: \{1, \dots, d\} \to \{1, \dots, m\}$ (uniform, 2-wise independent: $\mathbb{P}(h(i) = h(j)) = 1/m$ for $i \ne j$) and independent sign hash $\xi: \{1, \dots, d\} \to \{-1, +1\}$ (uniform, 4-wise independent: $\mathbb{E}[\xi(i)] = 0$, $\xi(i)^2 = 1$). Define $\phi(x)_b = \sum_{i=1}^d \mathbb{I}[h(i) = b]\,\xi(i)\,x_i$ ($b = 1, \dots, m$) and $\delta_{ij} = \mathbb{I}[h(i) = h(j)]$.</p>
+<ol>
+<li><p><strong>Unbiasedness.</strong> Expanding $\langle \phi(x), \phi(y) \rangle = \sum_{b=1}^m \phi(x)_b \phi(y)_b$ and using $\sum_{b=1}^m \mathbb{I}[h(i)=b]\mathbb{I}[h(j)=b] = \delta_{ij}$, $\delta_{ii} = 1$, and $\xi(i)^2 = 1$:
+$$\langle \phi(x), \phi(y) \rangle = \sum_{i=1}^d \sum_{j=1}^d \delta_{ij}\,\xi(i)\xi(j)\,x_i y_j = \langle x, y \rangle + \sum_{i \ne j} \delta_{ij}\,\xi(i)\xi(j)\,x_i y_j.$$
+By linearity and independence of $h$ and $\xi$ ($\mathbb{E}[\xi(i)\xi(j)] = 0$ for $i \ne j$):
+$$\mathbb{E}\bigl[\langle \phi(x), \phi(y) \rangle\bigr] = \langle x, y \rangle + \sum_{i \ne j} \mathbb{E}[\delta_{ij}]\,\underbrace{\mathbb{E}[\xi(i)\xi(j)]}_{=\,0}\,x_i y_j = \langle x, y \rangle.$$</p>
 </li>
-<li><strong>Signed Hashing Map:</strong> $\phi: \mathbb{R}^d \to \mathbb{R}^m$ maps each coordinate into a signed bucket sum:
-$$\phi(x)_b = \sum_{i : h(i) = b} \xi(i) x_i = \sum_{i=1}^d \mathbb{I}[h(i) = b]\,\xi(i)\,x_i, \qquad b \in \{1, \dots, m\}$$</li>
+<li><p><strong>Exact variance and $1/m$ scaling.</strong> Let $E = \langle \phi(x), \phi(y) \rangle - \langle x, y \rangle$ ($\mathbb{E}[E] = 0$). Then:
+$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \mathbb{E}[E^2] = \sum_{i \ne j}\sum_{u \ne v} \mathbb{E}[\delta_{ij}\delta_{uv}]\,\mathbb{E}[\xi(i)\xi(j)\xi(u)\xi(v)]\,x_i y_j x_u y_v.$$
+By 4-wise independence and $\mathbb{E}[\xi(\cdot)] = 0$, every distinct index must appear an even number of times; since $i \ne j$ and $u \ne v$, only $(u, v) = (i, j)$ and $(u, v) = (j, i)$ survive (both with $\xi(i)^2\xi(j)^2 = 1$ and $\mathbb{E}[\delta_{ij}^2] = \mathbb{E}[\delta_{ij}] = 1/m$):
+$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \frac{1}{m}\sum_{i \ne j}\bigl(x_i^2 y_j^2 + x_i y_i x_j y_j\bigr) = \frac{1}{m}\left(\|x\|_2^2 \|y\|_2^2 + \langle x, y \rangle^2 - 2\sum_{i=1}^d x_i^2 y_i^2\right) \le \frac{2}{m}\|x\|_2^2\|y\|_2^2.$$
+Thus variance scales inversely with the number of buckets as <strong>$O(1/m)$</strong> (standard deviation $O(1/\sqrt{m})$). <em>(Check: for 1-sparse $x = y = e_1$, $\operatorname{Var} = \frac{1}{m}(1 + 1 - 2) = 0$.)</em> $\blacksquare$</p>
+</li>
 </ol>
-<h4 id="Formal-Proposition-(Part-A)">Formal Proposition (Part A)<a class="anchor-link" href="#Formal-Proposition-(Part-A)">¶</a></h4><p><strong>Proposition 3.1 (Unbiasedness and Variance Scaling of Signed Feature Hashing):</strong>
-The hashed inner product $\langle \phi(x), \phi(y) \rangle$ is an unbiased estimator of $\langle x, y \rangle$:
-$$\mathbb{E}\bigl[\langle \phi(x), \phi(y) \rangle\bigr] = \langle x, y \rangle$$
-with exact variance inversely proportional to the number of buckets $m$:
-$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \frac{1}{m}\left(\|x\|_2^2 \|y\|_2^2 + \langle x, y \rangle^2 - 2\sum_{i=1}^d x_i^2 y_i^2\right) = O\!\left(\frac{1}{m}\right)$$</p>
-<h4 id="Step-by-Step-Derivation-(Part-A)">Step-by-Step Derivation (Part A)<a class="anchor-link" href="#Step-by-Step-Derivation-(Part-A)">¶</a></h4><h5 id="Step-1:-Expansion-of-the-Hashed-Inner-Product">Step 1: Expansion of the Hashed Inner Product<a class="anchor-link" href="#Step-1:-Expansion-of-the-Hashed-Inner-Product">¶</a></h5><p>Expanding $\langle \phi(x), \phi(y) \rangle = \sum_{b=1}^m \phi(x)_b\,\phi(y)_b$:
-$$\langle \phi(x), \phi(y) \rangle = \sum_{b=1}^m \left(\sum_{i=1}^d \mathbb{I}[h(i)=b]\,\xi(i)\,x_i\right)\left(\sum_{j=1}^d \mathbb{I}[h(j)=b]\,\xi(j)\,y_j\right) = \sum_{i=1}^d \sum_{j=1}^d \left(\sum_{b=1}^m \mathbb{I}[h(i)=b]\,\mathbb{I}[h(j)=b]\right)\xi(i)\xi(j)\,x_i y_j$$
-Since each coordinate hashes to exactly one bucket, $\sum_{b=1}^m \mathbb{I}[h(i)=b]\,\mathbb{I}[h(j)=b] = \mathbb{I}[h(i) = h(j)]$. Denote $\delta_{ij} = \mathbb{I}[h(i) = h(j)]$. Splitting into diagonal ($i = j$) and off-diagonal ($i \ne j$) terms and noting $\delta_{ii} = 1$, $\xi(i)^2 = 1$:
-$$\langle \phi(x), \phi(y) \rangle = \sum_{i=1}^d x_i y_i + \sum_{i \ne j} \delta_{ij}\,\xi(i)\xi(j)\,x_i y_j = \langle x, y \rangle + \sum_{i \ne j} \delta_{ij}\,\xi(i)\xi(j)\,x_i y_j$$</p>
-<h5 id="Step-2:-Proof-of-Unbiasedness">Step 2: Proof of Unbiasedness<a class="anchor-link" href="#Step-2:-Proof-of-Unbiasedness">¶</a></h5><p>By linearity of expectation and independence of $h$ and $\xi$ (with $\mathbb{E}[\xi(i)\xi(j)] = \mathbb{E}[\xi(i)]\mathbb{E}[\xi(j)] = 0$ for $i \ne j$):
-$$\mathbb{E}\bigl[\langle \phi(x), \phi(y) \rangle\bigr] = \langle x, y \rangle + \sum_{i \ne j} \mathbb{E}[\delta_{ij}]\,\underbrace{\mathbb{E}[\xi(i)\xi(j)]}_{=\,0}\,x_i y_j = \langle x, y \rangle$$
-Thus $\langle \phi(x), \phi(y) \rangle$ is strictly unbiased. <em>(By contrast, unsigned hashing without $\xi$ has a positive bias $\frac{1}{m}\sum_{i \ne j} x_i y_j$.)</em></p>
-<h5 id="Step-3:-Exact-Variance-and-$1/m$-Dependence">Step 3: Exact Variance and $1/m$ Dependence<a class="anchor-link" href="#Step-3:-Exact-Variance-and-$1/m$-Dependence">¶</a></h5><p>Let $E = \langle \phi(x), \phi(y) \rangle - \langle x, y \rangle = \sum_{i \ne j} \delta_{ij}\,\xi(i)\xi(j)\,x_i y_j$. Because $\mathbb{E}[E] = 0$:
-$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \mathbb{E}[E^2] = \sum_{i \ne j} \sum_{u \ne v} \mathbb{E}[\delta_{ij}\delta_{uv}]\,\mathbb{E}[\xi(i)\xi(j)\xi(u)\xi(v)]\,x_i y_j x_u y_v$$
-By 4-wise independence and $\mathbb{E}[\xi(\cdot)] = 0$, the sign expectation $\mathbb{E}[\xi(i)\xi(j)\xi(u)\xi(v)]$ vanishes unless every distinct index appears an <strong>even</strong> number of times. Since $i \ne j$ and $u \ne v$, exactly two index matchings survive:</p>
-<ol>
-<li><strong>$(u, v) = (i, j)$:</strong> $\xi(i)^2 \xi(j)^2 = 1$, $\delta_{ij}^2 = \delta_{ij}$, contributing $\mathbb{E}[\delta_{ij}]\,x_i^2 y_j^2 = \frac{1}{m} x_i^2 y_j^2$.</li>
-<li><strong>$(u, v) = (j, i)$:</strong> $\xi(i)^2 \xi(j)^2 = 1$, $\delta_{ij}\delta_{ji} = \delta_{ij}$, contributing $\mathbb{E}[\delta_{ij}]\,x_i y_j x_j y_i = \frac{1}{m} x_i y_i x_j y_j$.</li>
-</ol>
-<p>Summing both contributions over all ordered pairs $i \ne j$:
-$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \frac{1}{m} \sum_{i \ne j} \bigl(x_i^2 y_j^2 + x_i y_i x_j y_j\bigr)$$
-Rewriting each off-diagonal sum as the full double sum minus its diagonal ($i = j$):
-$$\sum_{i \ne j} x_i^2 y_j^2 = \left(\sum_{i=1}^d x_i^2\right)\left(\sum_{j=1}^d y_j^2\right) - \sum_{i=1}^d x_i^2 y_i^2 = \|x\|_2^2 \|y\|_2^2 - \sum_{i=1}^d x_i^2 y_i^2$$
-$$\sum_{i \ne j} (x_i y_i)(x_j y_j) = \left(\sum_{i=1}^d x_i y_i\right)^2 - \sum_{i=1}^d x_i^2 y_i^2 = \langle x, y \rangle^2 - \sum_{i=1}^d x_i^2 y_i^2$$
-Adding these two identities yields the exact closed-form variance:
-$$\operatorname{Var}\bigl(\langle \phi(x), \phi(y) \rangle\bigr) = \frac{1}{m}\left(\|x\|_2^2 \|y\|_2^2 + \langle x, y \rangle^2 - 2\sum_{i=1}^d x_i^2 y_i^2\right) \le \frac{2}{m}\|x\|_2^2 \|y\|_2^2$$
-where the upper bound follows from Cauchy–Schwarz ($\langle x, y \rangle^2 \le \|x\|_2^2 \|y\|_2^2$) and $\sum_i x_i^2 y_i^2 \ge 0$. Hence the variance decreases strictly as <strong>$1/m$</strong> (standard deviation $O(1/\sqrt{m})$) with the number of buckets $m$. $\blacksquare$</p>
 <hr/>
-<h3 id="Part-B:-Cosine-LSH-with-Random-Hyperplanes-(Charikar,-2002-%E2%80%94-SimHash)">Part B: Cosine LSH with Random Hyperplanes (Charikar, 2002 — SimHash)<a class="anchor-link" href="#Part-B:-Cosine-LSH-with-Random-Hyperplanes-(Charikar,-2002-%E2%80%94-SimHash)">¶</a></h3><h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><ol>
-<li><strong>Vectors &amp; Angle:</strong> Let $x, y \in \mathbb{R}^d \setminus \{\mathbf{0}\}$ ($d \ge 2$) with angle $\theta = \arccos\!\left(\frac{\langle x, y \rangle}{\|x\|_2 \|y\|_2}\right) \in [0, \pi]$. Define unit vectors $\hat{x} = x / \|x\|_2$ and $\hat{y} = y / \|y\|_2$.</li>
-<li><strong>Random Hyperplane:</strong> Draw a normal vector $r \sim \mathcal{N}(\mathbf{0}, I_d)$ (an isotropic, rotationally invariant distribution on $\mathbb{R}^d$; equivalently $r/\|r\|_2 \sim \mathrm{Uniform}(\mathbb{S}^{d-1})$). The hyperplane $H_r = \{u \in \mathbb{R}^d : r^\top u = 0\}$ partitions $\mathbb{R}^d$ into two half-spaces.</li>
-<li><strong>Hash Function:</strong>
-$$h_r(u) = \operatorname{sign}(r^\top u) \in \{-1, +1\}$$
-<em>(The boundary event $r^\top u = 0$ has Lebesgue measure $0$ and therefore probability $0$.)</em></li>
-</ol>
-<h4 id="Formal-Proposition-(Part-B)">Formal Proposition (Part B)<a class="anchor-link" href="#Formal-Proposition-(Part-B)">¶</a></h4><p><strong>Proposition 3.2 (Random Hyperplane Collision Probability):</strong>
-$$\mathbb{P}_{r \sim \mathcal{N}(\mathbf{0}, I_d)}\bigl(h_r(x) = h_r(y)\bigr) = 1 - \frac{\theta}{\pi}$$</p>
-<h4 id="Step-by-Step-Derivation-(Part-B)">Step-by-Step Derivation (Part B)<a class="anchor-link" href="#Step-by-Step-Derivation-(Part-B)">¶</a></h4><h5 id="Step-1:-Boundary-(Collinear)-Cases-and-Reduction-to-a-2-D-Plane">Step 1: Boundary (Collinear) Cases and Reduction to a 2-D Plane<a class="anchor-link" href="#Step-1:-Boundary-(Collinear)-Cases-and-Reduction-to-a-2-D-Plane">¶</a></h5><ul>
-<li>If $\theta = 0$, then $y = c x$ for $c &gt; 0$, so $r^\top y = c(r^\top x)$ has the same sign almost surely: $\mathbb{P}(h_r(x) = h_r(y)) = 1 = 1 - 0/\pi$.</li>
-<li>If $\theta = \pi$, then $y = -c x$ for $c &gt; 0$, so $r^\top y = -c(r^\top x)$ has the opposite sign almost surely: $\mathbb{P}(h_r(x) = h_r(y)) = 0 = 1 - \pi/\pi$.</li>
-</ul>
-<p>Now assume $\theta \in (0, \pi)$, so $\hat{x}$ and $\hat{y}$ are linearly independent and span a 2-D plane $\Pi = \operatorname{span}\{\hat{x}, \hat{y}\} \subset \mathbb{R}^d$. Construct an orthonormal basis $\{e_1, e_2\}$ of $\Pi$ via Gram–Schmidt such that:
-$$\hat{x} = e_1, \qquad \hat{y} = (\cos\theta)\,e_1 + (\sin\theta)\,e_2$$
-and extend $\{e_1, e_2\}$ to a full orthonormal basis $\{e_1, e_2, e_3, \dots, e_d\}$ of $\mathbb{R}^d$.</p>
-<h5 id="Step-2:-Rotational-Invariance-of-the-Gaussian-Normal-$r$">Step 2: Rotational Invariance of the Gaussian Normal $r$<a class="anchor-link" href="#Step-2:-Rotational-Invariance-of-the-Gaussian-Normal-$r$">¶</a></h5><p>Let $Q = [e_1, \dots, e_d] \in O(d)$ and define the rotated coordinates $g = Q^\top r \in \mathbb{R}^d$, where $g_j = r^\top e_j$. Because $r \sim \mathcal{N}(\mathbf{0}, I_d)$:
-$$g = Q^\top r \sim \mathcal{N}(\mathbf{0}, Q^\top I_d Q) = \mathcal{N}(\mathbf{0}, I_d)$$
-Thus $g_1, g_2 \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, while $g_3, \dots, g_d$ are orthogonal to $\Pi$ and drop out completely:
-$$r^\top \hat{x} = g_1, \qquad r^\top \hat{y} = g_1 \cos\theta + g_2 \sin\theta$$
-Because scaling by positive norms does not alter signs ($\operatorname{sign}(r^\top x) = \operatorname{sign}(r^\top \hat{x})$), the collision event depends exclusively on the 2-D projection $r_\Pi = (g_1, g_2) \sim \mathcal{N}(\mathbf{0}, I_2)$.</p>
-<h5 id="Step-3:-Exact-Angular-Measure-of-the-Separation-Event">Step 3: Exact Angular Measure of the Separation Event<a class="anchor-link" href="#Step-3:-Exact-Angular-Measure-of-the-Separation-Event">¶</a></h5><p>Express $r_\Pi = (g_1, g_2)$ in polar coordinates $g_1 = \rho \cos\phi$, $g_2 = \rho \sin\phi$ with $\rho &gt; 0$ and $\phi \in [0, 2\pi)$. By circular symmetry of $\mathcal{N}(\mathbf{0}, I_2)$, the angle $\phi$ is distributed <strong>uniformly on $[0, 2\pi)$</strong>, independent of $\rho$. Substituting into the inner products:
-$$r^\top \hat{x} = \rho \cos\phi, \qquad r^\top \hat{y} = \rho(\cos\phi\cos\theta + \sin\phi\sin\theta) = \rho\cos(\phi - \theta)$$
-The hashes <strong>disagree</strong> ($h_r(x) \ne h_r(y)$) if and only if $\cos\phi$ and $\cos(\phi - \theta)$ have opposite signs. For $\theta \in (0, \pi)$:</p>
-<ul>
-<li>$\cos\phi &gt; 0$ on $(0, \frac{\pi}{2}) \cup (\frac{3\pi}{2}, 2\pi)$ and $\cos\phi &lt; 0$ on $(\frac{\pi}{2}, \frac{3\pi}{2})$.</li>
-<li>Shifting by $\theta$ gives $\cos(\phi - \theta) &gt; 0$ on $(0, \frac{\pi}{2}+\theta) \cup (\frac{3\pi}{2}+\theta, 2\pi) \pmod{2\pi}$ and $&lt; 0$ on $(\frac{\pi}{2}+\theta, \frac{3\pi}{2}+\theta) \pmod{2\pi}$.</li>
-</ul>
-<p>Comparing signs across $[0, 2\pi)$, opposite signs occur on <strong>exactly two disjoint intervals</strong>, each of length $\theta$:</p>
+<h4 id="Part-B:-Cosine-LSH-with-Random-Hyperplanes-(Charikar,-2002-%E2%80%94-SimHash)">Part B: Cosine LSH with Random Hyperplanes (Charikar, 2002 — SimHash)<a class="anchor-link" href="#Part-B:-Cosine-LSH-with-Random-Hyperplanes-(Charikar,-2002-%E2%80%94-SimHash)">¶</a></h4><p><strong>Assumptions &amp; Notation.</strong> Let $x, y \in \mathbb{R}^d \setminus \{\mathbf{0}\}$ ($d \ge 2$) have angle $\theta = \arccos\!\bigl(\frac{\langle x, y \rangle}{\|x\|_2\|y\|_2}\bigr) \in [0, \pi]$, with unit vectors $\hat{x} = x/\|x\|_2$, $\hat{y} = y/\|y\|_2$. Draw $r \sim \mathcal{N}(\mathbf{0}, I_d)$ and define $h_r(u) = \operatorname{sign}(r^\top u) \in \{-1, +1\}$ (the event $r^\top u = 0$ has probability $0$).</p>
 <ol>
-<li>$\cos\phi &lt; 0$ and $\cos(\phi - \theta) &gt; 0$: $\phi \in \left(\frac{\pi}{2},\, \frac{\pi}{2} + \theta\right)$, length $\theta$.</li>
-<li>$\cos\phi &gt; 0$ and $\cos(\phi - \theta) &lt; 0$: $\phi \in \left(\frac{3\pi}{2},\, \frac{3\pi}{2} + \theta\right) \pmod{2\pi}$, length $\theta$.</li>
-</ol>
-<p>Summing both intervals gives total disagreement measure $2\theta$. Since $\phi \sim \mathrm{Uniform}[0, 2\pi)$:
-$$\mathbb{P}\bigl(h_r(x) \ne h_r(y)\bigr) = \frac{2\theta}{2\pi} = \frac{\theta}{\pi}$$
-Taking the complement gives the exact collision probability:
-$$\mathbb{P}\bigl(h_r(x) = h_r(y)\bigr) = 1 - \frac{\theta}{\pi}$$
-Notice this equals $1 - d_{\mathrm{ang}}(x, y)$ from Problem Set 1 (Problem 2). Combining $k$ independent bits into one signature gives collision probability $(1 - \theta/\pi)^k$, and querying $L$ independent hash tables yields candidate retrieval probability $1 - \bigl(1 - (1 - \theta/\pi)^k\bigr)^L$, amplifying similarity contrast for sub-linear approximate nearest-neighbour search. $\blacksquare$</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Signed Feature Hashing — Single Sparse Coordinate ($x = y = e_1$):</strong>
-$\|e_1\|_2^2 = 1$, $\langle e_1, e_1 \rangle = 1$, $\sum_i x_i^2 y_i^2 = 1 \implies \operatorname{Var} = \frac{1}{m}(1 + 1 - 2) = 0$. A single nonzero coordinate can never collide with another coordinate, so the inner product is exact for every $m \ge 1$.</li>
-<li><strong>Signed Feature Hashing — Large Bucket Limit ($m \to \infty$):</strong>
-$\operatorname{Var}(\langle \phi(x), \phi(y) \rangle) = O(1/m) \to 0$, so by Chebyshev's inequality $\langle \phi(x), \phi(y) \rangle \xrightarrow{p} \langle x, y \rangle$.</li>
-<li><strong>Cosine LSH — Orthogonal Vectors ($\theta = \pi/2$):</strong>
-$\mathbb{P}(h_r(x) = h_r(y)) = 1 - \frac{\pi/2}{\pi} = \frac{1}{2}$, matching the independent coin-flip behavior of two orthogonal projections $g_1, g_2 \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$.</li>
+<li><p><strong>Collinear cases &amp; 2-D reduction.</strong> If $\theta = 0$ ($y = cx$, $c &gt; 0$), signs always agree ($\mathbb{P} = 1 = 1 - 0/\pi$); if $\theta = \pi$ ($y = -cx$), signs always disagree ($\mathbb{P} = 0 = 1 - \pi/\pi$). For $\theta \in (0, \pi)$, Gram–Schmidt on $\Pi = \operatorname{span}\{\hat{x}, \hat{y}\}$ yields an orthonormal basis $\{e_1, \dots, e_d\}$ of $\mathbb{R}^d$ with
+$$\hat{x} = e_1, \qquad \hat{y} = (\cos\theta)\,e_1 + (\sin\theta)\,e_2.$$
+By rotational invariance of $\mathcal{N}(\mathbf{0}, I_d)$, the projected coordinates $g_j = r^\top e_j$ are i.i.d. $\mathcal{N}(0, 1)$, and $g_3, \dots, g_d$ drop out:
+$$r^\top \hat{x} = g_1, \qquad r^\top \hat{y} = g_1\cos\theta + g_2\sin\theta.$$</p>
+</li>
+<li><p><strong>Polar calculation of separation probability.</strong> Writing $(g_1, g_2) = (\rho\cos\phi, \rho\sin\phi)$ ($\rho &gt; 0$), circular symmetry of $\mathcal{N}(\mathbf{0}, I_2)$ implies $\phi \sim \mathrm{Uniform}[0, 2\pi)$ independently of $\rho$. Substituting:
+$$r^\top \hat{x} = \rho\cos\phi, \qquad r^\top \hat{y} = \rho\cos(\phi - \theta).$$
+Since $\operatorname{sign}(r^\top u) = \operatorname{sign}(r^\top \hat{u})$, $h_r(x) \ne h_r(y)$ holds iff $\cos\phi$ and $\cos(\phi - \theta)$ have opposite signs. On $[0, 2\pi)$, $\cos\phi$ changes sign at $\pi/2$ and $3\pi/2$, while $\cos(\phi - \theta)$ changes sign at $\pi/2 + \theta$ and $3\pi/2 + \theta \pmod{2\pi}$. Opposite signs occur on exactly two disjoint intervals of length $\theta$:
+$$\phi \in \left(\frac{\pi}{2},\, \frac{\pi}{2} + \theta\right) \;\cup\; \left(\frac{3\pi}{2},\, \frac{3\pi}{2} + \theta\right) \pmod{2\pi}.$$
+With total disagreement measure $2\theta$ over $2\pi$:
+$$\mathbb{P}\bigl(h_r(x) \ne h_r(y)\bigr) = \frac{2\theta}{2\pi} = \frac{\theta}{\pi} \implies \mathbb{P}\bigl(h_r(x) = h_r(y)\bigr) = 1 - \frac{\theta}{\pi} = 1 - d_{\mathrm{ang}}(x, y).$$
+<em>(Check: orthogonal vectors $\theta = \pi/2$ give collision probability $1/2$. Concatenating $k$ bits across $L$ tables amplifies collision probability to $1 - (1 - (1 - \theta/\pi)^k)^L$.)</em> $\blacksquare$</p>
+</li>
 </ol>
 </div>
 </div>
