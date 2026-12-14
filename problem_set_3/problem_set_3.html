@@ -7835,87 +7835,28 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-1-%5BTheory%5D-(TF-IDF)">Problem 1 [Theory] (TF-IDF)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(TF-IDF)">¶</a></h3><p><strong>Task:</strong>
-Derive the TF-IDF weight $w_{t,d} = \mathrm{tf}_{t,d} \cdot \log \frac{N}{\mathrm{df}_t}$. Give an information-theoretic reading of the $\log(N/\mathrm{df}_t)$ term and explain why raw term frequency alone is a poor weighting.</p>
+<h3 id="Problem-1-%5BTheory%5D-(TF-IDF)">Problem 1 [Theory] (TF-IDF)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(TF-IDF)">¶</a></h3><p><strong>Task:</strong> Derive the TF-IDF weight $w_{t,d} = \mathrm{tf}_{t,d} \cdot \log \frac{N}{\mathrm{df}_t}$. Give an information-theoretic reading of the $\log(N/\mathrm{df}_t)$ term and explain why raw term frequency alone is a poor weighting.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Document Collection (Corpus):</strong> Let $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$ be a corpus of $N = |\mathcal{D}|$ documents.</li>
-<li><strong>Vocabulary:</strong> Let $V = \{t_1, t_2, \dots, t_{|V|}\}$ be the set of unique terms occurring in $\mathcal{D}$.</li>
-<li><strong>Raw Term Frequency:</strong> For term $t \in V$ and document $d \in \mathcal{D}$, let $f_{t,d} \in \mathbb{N}_0$ denote the number of times $t$ occurs in $d$.</li>
-<li><strong>Normalized Term Frequency ($\mathrm{tf}_{t,d}$):</strong> Within-document frequency normalized to capture relative prominence, standardly defined as:
-$$\mathrm{tf}_{t,d} = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}} \quad \text{or sublinearly as} \quad \mathrm{tf}_{t,d} = \begin{cases} 1 + \log f_{t,d}, &amp; \text{if } f_{t,d} &gt; 0, \\ 0, &amp; \text{otherwise.} \end{cases}$$</li>
-<li><strong>Document Frequency ($\mathrm{df}_t$):</strong> The number of documents in $\mathcal{D}$ that contain term $t$:
-$$\mathrm{df}_t = |\{d \in \mathcal{D} : f_{t,d} &gt; 0\}|, \quad \text{with } 1 \le \mathrm{df}_t \le N.$$</li>
-<li><strong>Probabilistic Framework:</strong> Consider the experiment of drawing a document $D$ uniformly at random from $\mathcal{D}$, such that $\mathbb{P}(D = d) = \frac{1}{N}$ for all $d \in \mathcal{D}$.</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Information-Theoretic Surprisal and Information Gain of a Term:</strong>
-Under the uniform document prior $P(D = d) = \frac{1}{N}$, the probability that a randomly sampled document contains term $t$ is:
-$$\mathbb{P}(t \in D) = \frac{\mathrm{df}_t}{N}$$
-The Shannon self-information (surprisal) of observing $t \in D$ — and equivalently the Kullback–Leibler (KL) divergence from the uniform document prior $P(D)$ to the conditional document distribution $P(D \mid t \in D)$ — is:
-$$I(t) = -\log \mathbb{P}(t \in D) = D_{\mathrm{KL}}\bigl(P(D \mid t \in D) \parallel P(D)\bigr) = \log \left(\frac{N}{\mathrm{df}_t}\right) = \mathrm{idf}_t$$</p>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $\mathcal{D} = \{d_1, \dots, d_N\}$ be a corpus of $N$ documents over vocabulary $V$. For term $t \in V$ and document $d \in \mathcal{D}$, let $f_{t,d} \in \mathbb{N}_0$ be the raw term count, $\mathrm{tf}_{t,d}$ its within-document term frequency (e.g., raw $f_{t,d}$, length-normalized $f_{t,d}/\sum_{t'} f_{t',d}$, or sublinear $1 + \log f_{t,d}$ for $f_{t,d} &gt; 0$), and $\mathrm{df}_t = |\{d \in \mathcal{D} : f_{t,d} &gt; 0\}| \in \{1, \dots, N\}$ its document frequency. Draw a document $D \sim \mathrm{Uniform}(\mathcal{D})$, so $P(D = d) = \frac{1}{N}$.</p>
+<h4 id="Derivation-&amp;-Information-Theoretic-Reading">Derivation &amp; Information-Theoretic Reading<a class="anchor-link" href="#Derivation-&amp;-Information-Theoretic-Reading">¶</a></h4><ol>
+<li><p><strong>Shannon self-information (surprisal).</strong> The probability that a randomly drawn document contains term $t$ is
+$$\mathbb{P}(t \in D) = \sum_{d \in \mathcal{D} : t \in d} \frac{1}{N} = \frac{\mathrm{df}_t}{N}.$$
+In Shannon information theory, the self-information (surprisal) of an event $E$ is $-\log \mathbb{P}(E)$, which is additive across independent term matches. For the occurrence event $t \in D$:
+$$\mathrm{idf}_t = -\log \mathbb{P}(t \in D) = \log\!\left(\frac{N}{\mathrm{df}_t}\right).$$
+Rare terms ($\mathrm{df}_t \ll N$) have high surprisal and strongly narrow down the topic; ubiquitous terms ($\mathrm{df}_t = N$) carry zero surprisal ($\log 1 = 0$).</p>
 </li>
-<li><p><strong>Compound TF-IDF Weight:</strong>
-Weighting the global discriminative information $\mathrm{idf}_t$ by the local within-document prominence $\mathrm{tf}_{t,d}$ yields the composite TF-IDF weight:
-$$w_{t,d} = \mathrm{tf}_{t,d} \cdot \mathrm{idf}_t = \mathrm{tf}_{t,d} \cdot \log \left(\frac{N}{\mathrm{df}_t}\right)$$</p>
+<li><p><strong>Document-space KL divergence (information gain, Aizawa 2003).</strong> Conditioning the uniform document prior $P(D = d) = 1/N$ on observing $t \in D$ yields the normalized posterior distribution $P(D = d \mid t \in D) = 1/\mathrm{df}_t$ for $t \in d$ (and $0$ otherwise). The KL divergence from prior to posterior equals the exact entropy reduction about document identity:
+$$D_{\mathrm{KL}}\bigl(P(D \mid t \in D) \parallel P(D)\bigr) = \sum_{d \ni t} \frac{1}{\mathrm{df}_t}\log\frac{1/\mathrm{df}_t}{1/N} = \log\!\left(\frac{N}{\mathrm{df}_t}\right) = H(D) - H(D \mid t \in D).$$
+Weighting this global per-occurrence information gain by local within-document salience $\mathrm{tf}_{t,d}$ gives the TF-IDF weight:
+$$w_{t,d} = \mathrm{tf}_{t,d} \cdot \log\!\left(\frac{N}{\mathrm{df}_t}\right).$$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation-&amp;-Information-Theoretic-Reading">Step-by-Step Derivation &amp; Information-Theoretic Reading<a class="anchor-link" href="#Step-by-Step-Derivation-&amp;-Information-Theoretic-Reading">¶</a></h3><h4 id="Step-1:-Probability-of-Document-Term-Occurrence">Step 1: Probability of Document-Term Occurrence<a class="anchor-link" href="#Step-1:-Probability-of-Document-Term-Occurrence">¶</a></h4><p>Let $X_t$ be a binary Bernoulli random variable indicating whether term $t$ is present in a randomly drawn document $D \sim \mathrm{Uniform}(\mathcal{D})$:
-$$X_t = \mathbb{I}(t \in D) = \begin{cases} 1, &amp; \text{if } t \in D, \\ 0, &amp; \text{if } t \notin D. \end{cases}$$
-By the law of total probability, the marginal occurrence probability across the corpus is:
-$$\mathbb{P}(X_t = 1) = \sum_{d \in \mathcal{D}} \mathbb{P}(t \in D \mid D = d) \mathbb{P}(D = d) = \sum_{d \in \mathcal{D} : t \in d} \frac{1}{N} = \frac{\mathrm{df}_t}{N}$$</p>
-<h4 id="Step-2:-Information-Theoretic-Derivation-of-IDF-(Shannon-Surprisal)">Step 2: Information-Theoretic Derivation of IDF (Shannon Surprisal)<a class="anchor-link" href="#Step-2:-Information-Theoretic-Derivation-of-IDF-(Shannon-Surprisal)">¶</a></h4><p>In Shannon information theory, the self-information (surprisal) of an event $E$ having probability $\mathbb{P}(E) &gt; 0$ is:
-$$h(E) = -\log \mathbb{P}(E) = \log \frac{1}{\mathbb{P}(E)}$$
-Applying this to the event $E = \{t \in D\}$:
-$$I(t) = -\log \mathbb{P}(t \in D) = -\log \left(\frac{\mathrm{df}_t}{N}\right) = \log \left(\frac{N}{\mathrm{df}_t}\right)$$</p>
-<ul>
-<li><strong>High surprisal (rare terms):</strong> If a term $t$ appears in very few documents ($\mathrm{df}_t \ll N$), $\mathbb{P}(t \in D)$ is small. Observing $t$ in a document is an unexpected, highly informative event that sharply narrows down the document's identity and topic:
-$$I(t) = \log \frac{N}{\mathrm{df}_t} \gg 0$$</li>
-<li><strong>Low surprisal (common terms):</strong> If a term appears in almost every document ($\mathrm{df}_t \approx N$), $\mathbb{P}(t \in D) \approx 1$. Observing $t$ conveys negligible discriminative information:
-$$I(t) = \log \frac{N}{\mathrm{df}_t} \approx \log 1 = 0$$</li>
-</ul>
-<p>Thus, $\mathrm{idf}_t = \log(N / \mathrm{df}_t)$ is mathematically identical to the Shannon self-information of the occurrence event $t \in D$.</p>
-<h4 id="Step-3:-Exact-Document-Space-KL-Divergence-and-Information-Gain-(Aizawa-2003)">Step 3: Exact Document-Space KL Divergence and Information Gain (Aizawa 2003)<a class="anchor-link" href="#Step-3:-Exact-Document-Space-KL-Divergence-and-Information-Gain-(Aizawa-2003)">¶</a></h4><p>An equivalent, fully normalized information-theoretic derivation evaluates the KL divergence over the <strong>document space</strong> $\mathcal{D}$ (rather than over unnormalized term probabilities). Define two valid probability distributions on $\mathcal{D}$:</p>
-<ol>
-<li><strong>Prior distribution over documents:</strong> $P(D = d) = \frac{1}{N}$ for all $d \in \mathcal{D}$, satisfying $\sum_{d \in \mathcal{D}} P(d) = 1$.</li>
-<li><strong>Posterior distribution given term $t$ is observed:</strong> By Bayes' theorem,
-$$P(D = d \mid t \in D) = \frac{\mathbb{P}(t \in D \mid D = d) P(D = d)}{\mathbb{P}(t \in D)} = \begin{cases} \dfrac{1/N}{\mathrm{df}_t / N} = \dfrac{1}{\mathrm{df}_t}, &amp; \text{if } t \in d, \\[8pt] 0, &amp; \text{if } t \notin d. \end{cases}$$
-This is properly normalized since $\sum_{d \in \mathcal{D}} P(d \mid t \in D) = \sum_{d \ni t} \frac{1}{\mathrm{df}_t} = \frac{\mathrm{df}_t}{\mathrm{df}_t} = 1$.</li>
+<h4 id="Why-Raw-Term-Frequency-Alone-Is-a-Poor-Weighting">Why Raw Term Frequency Alone Is a Poor Weighting<a class="anchor-link" href="#Why-Raw-Term-Frequency-Alone-Is-a-Poor-Weighting">¶</a></h4><ol>
+<li><strong>Zipf's law and stopword dominance:</strong> Word frequency follows $f(r) \propto 1/r$, so function words (<em>the, and, of</em>) dominate raw inner products $\mathbf{d}_i^\top \mathbf{d}_j = \sum_t f_{t,d_i} f_{t,d_j}$ and mask topical keywords; IDF suppresses them automatically ($\log(N/N) = 0$).</li>
+<li><strong>Document length bias:</strong> Longer documents accumulate larger raw counts regardless of topicality; TF normalization (or $\ell_2$ vector normalization) removes length bias.</li>
+<li><strong>Burstiness / diminishing returns:</strong> A word appearing 20 times in a document is not $20\times$ more topically informative than appearing once or twice, motivating sublinear TF ($1 + \log f_{t,d}$) and logarithmic compression of $N/\mathrm{df}_t$.</li>
 </ol>
-<p>Computing the KL divergence from the prior $P(D)$ to the conditional distribution $P(D \mid t \in D)$ (using $0 \log 0 = 0$):
-$$D_{\mathrm{KL}}\bigl(P(D \mid t \in D) \parallel P(D)\bigr) = \sum_{d \in \mathcal{D} : t \in d} \frac{1}{\mathrm{df}_t} \log \left(\frac{1 / \mathrm{df}_t}{1 / N}\right) = \mathrm{df}_t \cdot \frac{1}{\mathrm{df}_t} \log \left(\frac{N}{\mathrm{df}_t}\right) = \log \left(\frac{N}{\mathrm{df}_t}\right)$$
-Equivalently, this equals the exact reduction in Shannon entropy (information gain) about the unknown document $D$ upon learning that it contains term $t$:
-$$H(D) - H(D \mid t \in D) = \log N - \log \mathrm{df}_t = \log \left(\frac{N}{\mathrm{df}_t}\right)$$
-Multiplying this per-occurrence information gain $\mathrm{idf}_t = \log(N/\mathrm{df}_t)$ by the term's within-document prominence $\mathrm{tf}_{t,d}$ produces the TF-IDF weight $w_{t,d} = \mathrm{tf}_{t,d} \cdot \log(N/\mathrm{df}_t)$, balancing local salience with global document-identification power.</p>
-<h4 id="Step-4:-Critique-%E2%80%94-Why-Raw-Term-Frequency-Alone-Is-a-Poor-Weighting">Step 4: Critique — Why Raw Term Frequency Alone Is a Poor Weighting<a class="anchor-link" href="#Step-4:-Critique-%E2%80%94-Why-Raw-Term-Frequency-Alone-Is-a-Poor-Weighting">¶</a></h4><p>Relying solely on the raw count $f_{t,d}$ fails for three fundamental reasons:</p>
-<ol>
-<li><strong>Document Length Bias:</strong>
-In raw frequency representations, long documents receive systematically larger counts simply because they contain more total tokens, not because they are more relevant to a given topic. Normalizing to $\mathrm{tf}_{t,d}$ corrects for document length.</li>
-<li><strong>Zipf's Law and the Stopword Confound:</strong>
-According to Zipf's Law, word frequency is inversely proportional to frequency rank ($f(r) \propto 1/r$). A small set of grammatical function words (<em>"the"</em>, <em>"and"</em>, <em>"of"</em>, <em>"is"</em>, <em>"in"</em>) accounts for a large fraction of all tokens in any corpus.
-If raw counts $f_{t,d}$ are used to form bag-of-words vectors:
-$$\mathbf{d}_i^\top \mathbf{d}_j = \sum_{t \in V} f_{t,d_i} f_{t,d_j}$$
-this inner product (and cosine similarity) is dominated by shared occurrences of ubiquitous stopwords, drowning out topical keywords that distinguish subjects. Multiplying by $\log(N/\mathrm{df}_t)$ naturally suppresses corpus-wide stopwords because $\log(N/N) = 0$.</li>
-<li><strong>Diminishing Marginal Informativeness (Sublinear Utility):</strong>
-A term occurring 20 times in a document is not 20 times more indicative of that topic than a term occurring once or twice; the first few occurrences confirm topicality while repeated occurrences yield diminishing marginal evidence. Raw linear counts severely overweight repetitive terms.</li>
-</ol>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Omnipresent Stopword ($\mathrm{df}_t = N$):</strong>
-If a term appears in all $N$ documents:
-$$\mathrm{idf}_t = \log \left(\frac{N}{N}\right) = \log(1) = 0 \implies w_{t,d} = 0 \quad \forall d \in \mathcal{D}$$
-The term automatically receives zero weight, confirming zero information gain ($H(D \mid t \in D) = H(D)$).</li>
-<li><strong>Corpus-Unique Term / Hapax Legomenon ($\mathrm{df}_t = 1$):</strong>
-If a term appears in only one document:
-$$\mathrm{idf}_t = \log \left(\frac{N}{1}\right) = \log N$$
-Observing $t$ uniquely identifies the document ($H(D \mid t \in D) = 0$), achieving the maximum possible information gain $\log N$.</li>
-<li><strong>Smooth IDF in Practice:</strong>
-To avoid division by zero on unseen test terms and prevent total annihilation when $\mathrm{df}_t = N$, libraries such as scikit-learn use smoothed IDF:
-$$\mathrm{idf}_t^{\text{smooth}} = \log \left(\frac{1 + N}{1 + \mathrm{df}_t}\right) + 1$$
-which guarantees $\mathrm{idf}_t^{\text{smooth}} \ge 1 &gt; 0$ for all terms.</li>
-</ol>
+<p><em>Edge checks:</em> $\mathrm{df}_t = N \implies \mathrm{idf}_t = 0$; $\mathrm{df}_t = 1 \implies \mathrm{idf}_t = \log N$ (maximum information gain). In practice, scikit-learn uses smooth IDF $\log\frac{1+N}{1+\mathrm{df}_t} + 1$ to avoid division by zero on unseen terms.</p>
 </div>
 </div>
 </div>
@@ -7926,100 +7867,60 @@ which guarantees $\mathrm{idf}_t^{\text{smooth}} \ge 1 &gt; 0$ for all terms.</l
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-2-%5BTheory%5D-(Multinomial-Na%C3%AFve-Bayes)">Problem 2 [Theory] (Multinomial Naïve Bayes)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Multinomial-Na%C3%AFve-Bayes)">¶</a></h3><p><strong>Task:</strong>
-(Multinomial Naïve Bayes.) Derive the MAP parameter estimates with Laplace smoothing, $\hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'} n_{t',c} + \alpha |V|}$. Show that the resulting decision rule is linear in the word-count vector, and compare its form to logistic regression.</p>
+<h3 id="Problem-2-%5BTheory%5D-(Multinomial-Na%C3%AFve-Bayes)">Problem 2 [Theory] (Multinomial Naïve Bayes)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Multinomial-Na%C3%AFve-Bayes)">¶</a></h3><p><strong>Task:</strong> Derive the MAP parameter estimates with Laplace smoothing, $\hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'} n_{t',c} + \alpha |V|}$. Show that the resulting decision rule is linear in the word-count vector, and compare its form to logistic regression.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Classes:</strong> Let $\mathcal{C} = \{1, 2, \dots, C\}$ be a finite set of $C$ distinct classes with prior distribution $P(c) = \pi_c$, where $\pi_c &gt; 0$ and $\sum_{c=1}^C \pi_c = 1$.</li>
-<li><strong>Vocabulary:</strong> Let $V = \{1, 2, \dots, |V|\}$ be the vocabulary of size $|V| \ge 2$.</li>
-<li><strong>Document Representation:</strong> A document $d$ is represented by a word-count vector $\mathbf{x} = (x_1, x_2, \dots, x_{|V|})^\top \in \mathbb{N}_0^{|V|}$, where $x_t$ denotes the number of occurrences of term $t \in V$ in document $d$. The total document length is $n_d = \sum_{t=1}^{|V|} x_t$.</li>
-<li><strong>Multinomial Generative Model:</strong> Conditioned on class $c$, word tokens are assumed to be generated independently from a categorical distribution parameterized by $\boldsymbol{\theta}_c = (\theta_{1 \mid c}, \theta_{2 \mid c}, \dots, \theta_{|V| \mid c})^\top$, satisfying:
-$$\theta_{t|c} \ge 0 \quad \text{and} \quad \sum_{t=1}^{|V|} \theta_{t|c} = 1$$
-The class-conditional likelihood of document $\mathbf{x}$ is multinomial:
-$$P(\mathbf{x} \mid c, \boldsymbol{\theta}_c) = \frac{n_d!}{\prod_{t=1}^{|V|} x_t!} \prod_{t=1}^{|V|} \theta_{t|c}^{x_t}$$</li>
-<li><strong>Corpus Counts:</strong> In the training corpus $\mathcal{D}_c$ of documents labeled with class $c$, let:
-$$n_{t,c} = \sum_{d \in \mathcal{D}_c} x_{t,d}$$
-denote the total count of term $t$ in class $c$, and let $N_c = \sum_{t=1}^{|V|} n_{t,c}$ denote the total token count in class $c$.</li>
-<li><strong>Conjugate Dirichlet Prior:</strong> Recall that a Dirichlet distribution $\mathrm{Dir}(\boldsymbol{\beta})$ with concentration vector $\boldsymbol{\beta} = (\beta_1, \dots, \beta_{|V|})^\top \in \mathbb{R}_{&gt;0}^{|V|}$ has density:
-$$P(\boldsymbol{\theta}_c) = \frac{1}{B(\boldsymbol{\beta})} \prod_{t=1}^{|V|} \theta_{t|c}^{\beta_t - 1}, \qquad B(\boldsymbol{\beta}) = \frac{\prod_{t=1}^{|V|} \Gamma(\beta_t)}{\Gamma\!\left(\sum_{t=1}^{|V|} \beta_t\right)}$$
-To obtain additive smoothing with pseudocount $\alpha &gt; 0$ under MAP estimation, we place a symmetric Dirichlet prior with concentration parameter $\boldsymbol{\beta} = (\alpha + 1)\mathbf{1}_{|V|}$ (so $\beta_t = \alpha + 1 &gt; 1$ and $\beta_t - 1 = \alpha$ for all $t \in V$):
-$$P(\boldsymbol{\theta}_c) = \frac{1}{B\bigl((\alpha + 1)\mathbf{1}_{|V|}\bigr)} \prod_{t=1}^{|V|} \theta_{t|c}^{(\alpha + 1) - 1} = \frac{1}{B\bigl((\alpha + 1)\mathbf{1}_{|V|}\bigr)} \prod_{t=1}^{|V|} \theta_{t|c}^{\alpha}$$</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Proposition 2.1 (MAP Parameter Estimates with Laplace Smoothing):</strong>
-Under the symmetric prior $\boldsymbol{\theta}_c \sim \mathrm{Dir}\bigl((\alpha + 1)\mathbf{1}_{|V|}\bigr)$ with $\alpha &gt; 0$, the unique Maximum A Posteriori (MAP) estimate $\hat{\boldsymbol{\theta}}_c^{\text{MAP}} = \arg\max_{\boldsymbol{\theta}_c} P(\boldsymbol{\theta}_c \mid \mathcal{D}_c)$ subject to $\sum_{t=1}^{|V|} \theta_{t|c} = 1$ is:
-$$\hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'=1}^{|V|} n_{t',c} + \alpha |V|}$$
-Setting $\alpha = 1$ (i.e., $\beta_t = 2$) yields standard Laplace (add-one) smoothing; setting $0 &lt; \alpha &lt; 1$ yields Lidstone smoothing.</p>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $\mathcal{C} = \{1, \dots, C\}$ be classes with priors $P(c) = \pi_c &gt; 0$ ($\sum_c \pi_c = 1$), and $V = \{1, \dots, |V|\}$ the vocabulary. Represent document $d$ by its count vector $\mathbf{x} \in \mathbb{N}_0^{|V|}$ with length $n_d = \sum_t x_t$. Conditioned on class $c$, tokens are drawn i.i.d. from $\mathrm{Categorical}(\boldsymbol{\theta}_c)$ ($\theta_{t|c} \ge 0$, $\sum_t \theta_{t|c} = 1$), giving the multinomial likelihood:
+$$P(\mathbf{x} \mid c, \boldsymbol{\theta}_c) = \frac{n_d!}{\prod_{t=1}^{|V|} x_t!} \prod_{t=1}^{|V|} \theta_{t|c}^{x_t}.$$
+For training documents $\mathcal{D}_c$ of class $c$, let $n_{t,c} = \sum_{d \in \mathcal{D}_c} x_{t,d}$ and $N_c = \sum_t n_{t,c}$. Place a conjugate symmetric Dirichlet prior $\boldsymbol{\theta}_c \sim \mathrm{Dir}(\boldsymbol{\beta})$ with concentration $\boldsymbol{\beta} = (\alpha + 1)\mathbf{1}_{|V|}$ ($\alpha &gt; 0$, so $\beta_t - 1 = \alpha$):
+$$P(\boldsymbol{\theta}_c) = \frac{1}{B\bigl((\alpha + 1)\mathbf{1}_{|V|}\bigr)} \prod_{t=1}^{|V|} \theta_{t|c}^{(\alpha + 1) - 1} \propto \prod_{t=1}^{|V|} \theta_{t|c}^{\alpha}.$$</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>MAP estimate via Lagrange multipliers.</strong> Under conditional independence across documents in $\mathcal{D}_c$, the posterior is
+$$P(\boldsymbol{\theta}_c \mid \mathcal{D}_c) \propto P(\mathcal{D}_c \mid \boldsymbol{\theta}_c) P(\boldsymbol{\theta}_c) \propto \prod_{t=1}^{|V|} \theta_{t|c}^{n_{t,c} + \alpha}.$$
+Maximizing the log-posterior subject to $\sum_{t=1}^{|V|} \theta_{t|c} = 1$ with Lagrangian $\mathcal{L}(\boldsymbol{\theta}_c, \lambda) = \sum_{t=1}^{|V|} (n_{t,c} + \alpha)\log\theta_{t|c} - \lambda\!\left(\sum_{t=1}^{|V|} \theta_{t|c} - 1\right)$:
+$$\frac{\partial \mathcal{L}}{\partial \theta_{t|c}} = \frac{n_{t,c} + \alpha}{\theta_{t|c}} - \lambda = 0 \implies \theta_{t|c} = \frac{n_{t,c} + \alpha}{\lambda}.$$
+Summing over $t \in V$ enforces $\frac{1}{\lambda}\bigl(\sum_{t'} n_{t',c} + \alpha|V|\bigr) = 1 \implies \lambda = \sum_{t'} n_{t',c} + \alpha|V|$, yielding
+$$\hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'=1}^{|V|} n_{t',c} + \alpha|V|}$$
+($\alpha = 1$ gives Laplace add-one smoothing; $0 &lt; \alpha &lt; 1$ gives Lidstone smoothing). Since $\frac{\partial^2 \mathcal{L}}{\partial \theta_{t|c}^2} = -\frac{n_{t,c} + \alpha}{\theta_{t|c}^2} &lt; 0$ (strictly negative-definite diagonal Hessian), this is the unique global maximizer.</p>
 </li>
-<li><p><strong>Proposition 2.2 (Linearity of the Decision Rule):</strong>
-The Bayes-optimal classification rule assigns document $\mathbf{x}$ to class $\hat{c}$:
-$$\hat{c} = \arg\max_{c \in \mathcal{C}} P(c \mid \mathbf{x}) = \arg\max_{c \in \mathcal{C}} \left[ \mathbf{w}_c^\top \mathbf{x} + b_c \right]$$
-where the weight vector $\mathbf{w}_c \in \mathbb{R}^{|V|}$ and bias $b_c \in \mathbb{R}$ are:
-$$w_{c,t} = \log \hat{\theta}_{t|c}, \qquad b_c = \log P(c)$$
-The decision boundary separating any two classes $c_i$ and $c_j$ is an affine hyperplane in $\mathbb{R}^{|V|}$:
-$$\{\mathbf{x} \in \mathbb{R}^{|V|} : (\mathbf{w}_{c_i} - \mathbf{w}_{c_j})^\top \mathbf{x} + (b_{c_i} - b_{c_j}) = 0\}$$</p>
-</li>
-<li><p><strong>Proposition 2.3 (Functional Equivalence to Logistic Regression):</strong>
-The posterior class probabilities of Multinomial Naïve Bayes take the exact softmax-linear form of multinomial logistic regression:
-$$P(c \mid \mathbf{x}) = \frac{\exp(\mathbf{w}_c^\top \mathbf{x} + b_c)}{\sum_{c'=1}^C \exp(\mathbf{w}_{c'}^\top \mathbf{x} + b_{c'})}$$
-In particular, for binary classification $\mathcal{C} = \{0, 1\}$, the posterior log-odds is strictly affine in $\mathbf{x}$:
-$$\log \frac{P(c = 1 \mid \mathbf{x})}{P(c = 0 \mid \mathbf{x})} = \mathbf{w}^\top \mathbf{x} + b \implies P(c = 1 \mid \mathbf{x}) = \sigma(\mathbf{w}^\top \mathbf{x} + b)$$
-with $\mathbf{w} = \mathbf{w}_1 - \mathbf{w}_0$ and $b = b_1 - b_0$.</p>
+<li><p><strong>Linearity of the decision rule and softmax form.</strong> By Bayes' rule, the combinatoric factor $\frac{n_d!}{\prod_t x_t!}$ is independent of $c$ and cancels in the posterior:
+$$P(c \mid \mathbf{x}) = \frac{P(c)\prod_t \hat{\theta}_{t|c}^{x_t}}{\sum_{c'=1}^C P(c')\prod_t \hat{\theta}_{t|c'}^{x_t}} = \frac{\exp(\mathbf{w}_c^\top \mathbf{x} + b_c)}{\sum_{c'=1}^C \exp(\mathbf{w}_{c'}^\top \mathbf{x} + b_{c'})},$$
+where $w_{c,t} = \log \hat{\theta}_{t|c}$ and $b_c = \log P(c)$. Therefore, the decision rule is strictly affine in the count vector $\mathbf{x}$:
+$$\hat{c} = \arg\max_{c \in \mathcal{C}} \bigl(\mathbf{w}_c^\top \mathbf{x} + b_c\bigr).$$
+For binary classes $\mathcal{C} = \{0, 1\}$, this gives $\log\frac{P(1 \mid \mathbf{x})}{P(0 \mid \mathbf{x})} = (\mathbf{w}_1 - \mathbf{w}_0)^\top \mathbf{x} + (b_1 - b_0)$, matching the exact sigmoid/softmax functional form of logistic regression. $\blacksquare$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation-&amp;-Comparison">Step-by-Step Derivation &amp; Comparison<a class="anchor-link" href="#Step-by-Step-Derivation-&amp;-Comparison">¶</a></h3><h4 id="Step-1:-Posterior-Distribution-Formulation">Step 1: Posterior Distribution Formulation<a class="anchor-link" href="#Step-1:-Posterior-Distribution-Formulation">¶</a></h4><p>By Bayes' theorem, the posterior density over $\boldsymbol{\theta}_c$ given training documents $\mathcal{D}_c$ is:
-$$P(\boldsymbol{\theta}_c \mid \mathcal{D}_c) \propto P(\mathcal{D}_c \mid \boldsymbol{\theta}_c) P(\boldsymbol{\theta}_c)$$
-Under conditional independence of documents given class $c$, the likelihood of $\mathcal{D}_c$ is:
-$$P(\mathcal{D}_c \mid \boldsymbol{\theta}_c) = \prod_{d \in \mathcal{D}_c} \left( \frac{n_d!}{\prod_{t=1}^{|V|} x_{t,d}!} \prod_{t=1}^{|V|} \theta_{t|c}^{x_{t,d}} \right) \propto \prod_{t=1}^{|V|} \theta_{t|c}^{\sum_{d \in \mathcal{D}_c} x_{t,d}} = \prod_{t=1}^{|V|} \theta_{t|c}^{n_{t,c}}$$
-Multiplying by the conjugate Dirichlet prior $P(\boldsymbol{\theta}_c) \propto \prod_{t=1}^{|V|} \theta_{t|c}^{(\alpha + 1) - 1} = \prod_{t=1}^{|V|} \theta_{t|c}^{\alpha}$ yields a Dirichlet posterior $\mathrm{Dir}\bigl((n_{1,c}+\alpha+1, \dots, n_{|V|,c}+\alpha+1)\bigr)$:
-$$P(\boldsymbol{\theta}_c \mid \mathcal{D}_c) \propto \prod_{t=1}^{|V|} \theta_{t|c}^{n_{t,c} + \alpha}$$</p>
-<h4 id="Step-2:-Constrained-Optimization-via-Lagrange-Multipliers">Step 2: Constrained Optimization via Lagrange Multipliers<a class="anchor-link" href="#Step-2:-Constrained-Optimization-via-Lagrange-Multipliers">¶</a></h4><p>Because $\log(\cdot)$ is strictly increasing, maximizing $P(\boldsymbol{\theta}_c \mid \mathcal{D}_c)$ is equivalent to maximizing the log-posterior:
-$$\log P(\boldsymbol{\theta}_c \mid \mathcal{D}_c) = \sum_{t=1}^{|V|} (n_{t,c} + \alpha) \log \theta_{t|c} + \text{const}$$
-subject to the simplex constraint $\sum_{t=1}^{|V|} \theta_{t|c} = 1$ (and $\theta_{t|c} &gt; 0$, enforced automatically because $n_{t,c} + \alpha &gt; 0$ sends $\log \theta_{t|c} \to -\infty$ on the boundary).
-Form the Lagrangian:
-$$\mathcal{L}(\boldsymbol{\theta}_c, \lambda) = \sum_{t=1}^{|V|} (n_{t,c} + \alpha) \log \theta_{t|c} - \lambda \left( \sum_{t=1}^{|V|} \theta_{t|c} - 1 \right)$$</p>
-<h4 id="Step-3:-Analytical-Solution-and-Global-Optimality">Step 3: Analytical Solution and Global Optimality<a class="anchor-link" href="#Step-3:-Analytical-Solution-and-Global-Optimality">¶</a></h4><p>Differentiating $\mathcal{L}$ with respect to each coordinate $\theta_{t|c}$ and setting to zero:
-$$\frac{\partial \mathcal{L}}{\partial \theta_{t|c}} = \frac{n_{t,c} + \alpha}{\theta_{t|c}} - \lambda = 0 \implies \theta_{t|c} = \frac{n_{t,c} + \alpha}{\lambda}$$
-Summing both sides over all $t \in \{1, \dots, |V|\}$ and enforcing the simplex constraint:
-$$1 = \sum_{t=1}^{|V|} \theta_{t|c} = \frac{1}{\lambda} \left( \sum_{t=1}^{|V|} n_{t,c} + \alpha |V| \right) \implies \lambda = \sum_{t'=1}^{|V|} n_{t',c} + \alpha |V|$$
-Substituting $\lambda$ back gives the MAP estimate:
-$$\hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'=1}^{|V|} n_{t',c} + \alpha |V|}$$
-<em>Global concavity check:</em> The Hessian of the log-posterior is diagonal with entries:
-$$\frac{\partial^2 \mathcal{L}}{\partial \theta_{t|c}^2} = -\frac{n_{t,c} + \alpha}{\theta_{t|c}^2} &lt; 0, \qquad \frac{\partial^2 \mathcal{L}}{\partial \theta_{t|c}\,\partial \theta_{t'|c}} = 0 \quad (t \ne t')$$
-Because the Hessian is strictly negative-definite on the open simplex, $\hat{\boldsymbol{\theta}}_c^{\text{MAP}}$ is the unique global maximizer. $\blacksquare$</p>
-<h4 id="Step-4:-Linearity-of-the-Decision-Rule-and-Softmax-Equivalence">Step 4: Linearity of the Decision Rule and Softmax Equivalence<a class="anchor-link" href="#Step-4:-Linearity-of-the-Decision-Rule-and-Softmax-Equivalence">¶</a></h4><p>For a test document $\mathbf{x} = (x_1, \dots, x_{|V|})^\top$, Bayes' theorem gives:
-$$P(c \mid \mathbf{x}) = \frac{P(c) P(\mathbf{x} \mid c, \hat{\boldsymbol{\theta}}_c)}{P(\mathbf{x})} = \frac{P(c) \left( \frac{n_d!}{\prod_{t=1}^{|V|} x_t!} \right) \prod_{t=1}^{|V|} \hat{\theta}_{t|c}^{x_t}}{\sum_{c'=1}^C P(c') \left( \frac{n_d!}{\prod_{t=1}^{|V|} x_t!} \right) \prod_{t=1}^{|V|} \hat{\theta}_{t|c'}^{x_t}}$$
-Canceling the class-independent multinomial coefficient $\frac{n_d!}{\prod_t x_t!}$ and writing $P(c) \prod_{t=1}^{|V|} \hat{\theta}_{t|c}^{x_t} = \exp\!\left(\log P(c) + \sum_{t=1}^{|V|} x_t \log \hat{\theta}_{t|c}\right)$:
-$$P(c \mid \mathbf{x}) = \frac{\exp(\mathbf{w}_c^\top \mathbf{x} + b_c)}{\sum_{c'=1}^C \exp(\mathbf{w}_{c'}^\top \mathbf{x} + b_{c'})}$$
-where $w_{c,t} = \log \hat{\theta}_{t|c}$ and $b_c = \log P(c)$. Since $\exp(\cdot)$ is strictly increasing and the denominator is shared across all classes $c$:
-$$\hat{c} = \arg\max_{c \in \mathcal{C}} P(c \mid \mathbf{x}) = \arg\max_{c \in \mathcal{C}} \left[ \mathbf{w}_c^\top \mathbf{x} + b_c \right]$$
-Thus, the decision rule is strictly linear (affine) in the word-count vector $\mathbf{x}$, and the posterior distribution belongs to the exact same linear-softmax hypothesis class as multinomial (and binary) logistic regression. $\blacksquare$</p>
-<h4 id="Step-5:-Direct-Comparison-to-Logistic-Regression">Step 5: Direct Comparison to Logistic Regression<a class="anchor-link" href="#Step-5:-Direct-Comparison-to-Logistic-Regression">¶</a></h4><p>| Criterion | Multinomial Naïve Bayes (MNB) | Logistic Regression (LR) |
-| :--- | :--- | :--- |
-| <strong>Model Type</strong> | <strong>Generative:</strong> Models the joint distribution $P(\mathbf{x}, c) = P(c) P(\mathbf{x} \mid c)$ | <strong>Discriminative:</strong> Directly models conditional distribution $P(c \mid \mathbf{x})$ |
-| <strong>Decision Rule</strong> | Linear: $\arg\max_c (\mathbf{w}_c^\top \mathbf{x} + b_c)$ | Linear: $\arg\max_c (\mathbf{w}_c^\top \mathbf{x} + b_c)$ |
-| <strong>Weight Parameterization</strong> | Closed-form counting: $w_{c,t} = \log \hat{\theta}_{t|c}$, $b_c = \log P(c)$ | Iterative convex optimization (cross-entropy minimization via L-BFGS / SGD) |
-| <strong>Independence Assumption</strong> | Assumes token draws are conditionally independent given class $c$ | No feature independence assumption; weights adjust jointly for correlations |
-| <strong>Correlated Features</strong> | Double-counts redundant correlated words, causing overconfident posteriors | Shares weight across correlated features, yielding better-calibrated probabilities |
-| <strong>Sample Complexity</strong> (Ng &amp; Jordan 2001) | Fast convergence: reaches asymptotic error in $O(\log \lvert V \rvert)$ samples | Slower convergence: requires $O(\lvert V \rvert)$ samples to reach asymptotic error |
-| <strong>Asymptotic Error</strong> | Higher asymptotic error when conditional independence is violated | Strictly lower (or equal) asymptotic error in the large-sample regime |</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Zero Observed Counts ($n_{t,c} = 0$):</strong>
-Without smoothing ($\alpha = 0$), $\hat{\theta}_{t|c} = 0 \implies w_{c,t} = \log 0 = -\infty$, collapsing the class score whenever an unseen word appears. With Laplace smoothing ($\alpha = 1$):
-$$\hat{\theta}_{t|c} = \frac{1}{\sum_{t'} n_{t',c} + |V|} &gt; 0$$
-ensuring strictly positive probabilities and finite log-weights.</li>
-<li><strong>Infinite Data Limit ($N_c \to \infty$):</strong>
-As total tokens $N_c = \sum_{t'} n_{t',c} \to \infty$, the prior pseudocount $\alpha |V|$ becomes negligible:
-$$\lim_{N_c \to \infty} \hat{\theta}_{t|c} = \frac{n_{t,c}}{\sum_{t'} n_{t',c}} = \theta_{t|c}^{\text{MLE}}$$
-recovering the consistent Maximum Likelihood Estimator.</li>
-<li><strong>Empty Training Class ($n_{t,c} = 0$ for all $t$):</strong>
-Before observing any tokens, the MAP estimator reduces to the uniform distribution:
-$$\hat{\theta}_{t|c} = \frac{\alpha}{\alpha |V|} = \frac{1}{|V|}$$
-consistent with the symmetric prior mode.</li>
-</ol>
+<h4 id="Comparison-with-Logistic-Regression">Comparison with Logistic Regression<a class="anchor-link" href="#Comparison-with-Logistic-Regression">¶</a></h4><table>
+<thead>
+<tr>
+<th style="text-align:left">Aspect</th>
+<th style="text-align:left">Multinomial Naïve Bayes (MNB)</th>
+<th style="text-align:left">Logistic Regression (LR)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Paradigm</strong></td>
+<td style="text-align:left">Generative: models joint $P(\mathbf{x}, c) = P(c)P(\mathbf{x} \mid c)$</td>
+<td style="text-align:left">Discriminative: directly models $P(c \mid \mathbf{x})$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Estimation</strong></td>
+<td style="text-align:left">Closed-form counting, $O(\mathrm{nnz})$</td>
+<td style="text-align:left">Iterative convex optimization (L-BFGS / SGD)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Feature correlations</strong></td>
+<td style="text-align:left">Assumes conditional independence; double-counts correlated terms</td>
+<td style="text-align:left">No independence assumption; adjusts weights jointly</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sample complexity</strong> (Ng &amp; Jordan, 2001)</td>
+<td style="text-align:left">Converges fast in $O(\log \lvert V \rvert)$ samples, higher asymptotic error</td>
+<td style="text-align:left">Needs $O(\lvert V \rvert)$ samples, lower asymptotic error</td>
+</tr>
+</tbody>
+</table>
+<p><em>Edge checks:</em> $n_{t,c} = 0$ with $\alpha = 1 \implies \hat{\theta}_{t|c} = \frac{1}{N_c + |V|} &gt; 0$ (fixes zero-count veto); $N_c \to \infty$ recovers MLE $n_{t,c}/N_c$; empty class gives uniform $1/|V|$.</p>
 </div>
 </div>
 </div>
@@ -8030,91 +7931,29 @@ consistent with the symmetric prior mode.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-3-%5BTheory%5D-(Skip-gram-with-negative-sampling)">Problem 3 [Theory] (Skip-gram with negative sampling)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Skip-gram-with-negative-sampling)">¶</a></h3><p><strong>Task:</strong>
-(Skip-gram with negative sampling.) Write the SGNS objective $\log \sigma(v_c^\top v_w) + \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n} \log \sigma(-v_{w_i}^\top v_w)$. Derive the gradient w.r.t. a centre-word vector $v_w$, and explain informally why SGNS approximates a shifted PMI factorisation.</p>
+<h3 id="Problem-3-%5BTheory%5D-(Skip-gram-with-negative-sampling)">Problem 3 [Theory] (Skip-gram with negative sampling)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Skip-gram-with-negative-sampling)">¶</a></h3><p><strong>Task:</strong> Write the SGNS objective $\log\sigma(v_c^\top v_w) + \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\log\sigma(-v_{w_i}^\top v_w)$. Derive the gradient w.r.t. a centre-word vector $v_w$, and explain informally why SGNS approximates a shifted PMI factorisation.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Vocabulary:</strong> Let $V = \{1, 2, \dots, |V|\}$ be a finite vocabulary of size $|V|$.</li>
-<li><strong>Dual Vector Representations:</strong> Each word $w \in V$ is associated with two $d$-dimensional continuous vectors ($d \ll |V|$):<ul>
-<li>Center (target) word embedding: $\mathbf{v}_w \in \mathbb{R}^d$</li>
-<li>Context word embedding: $\mathbf{v}_c \in \mathbb{R}^d$</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $V$ be a finite vocabulary with centre embeddings $\mathbf{v}_w \in \mathbb{R}^d$ and context embeddings $\mathbf{v}_c \in \mathbb{R}^d$ ($d \ll |V|$). Let $\sigma(z) = (1 + e^{-z})^{-1}$ satisfy $\sigma(-z) = 1 - \sigma(z)$ and $\sigma'(z) = \sigma(z)(1 - \sigma(z))$. For each observed pair $(w, c)$, $k \ge 1$ negative words $w_1, \dots, w_k \stackrel{\text{i.i.d.}}{\sim} P_n$ are drawn from a noise distribution over $V$ (typically smoothed unigrams $P_n(u) \propto \#(u)^{3/4}$).</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>SGNS objective and exact gradient w.r.t. $\mathbf{v}_w$.</strong> The per-pair expected objective is
+$$J(\mathbf{v}_w) = \log\sigma(\mathbf{v}_c^\top \mathbf{v}_w) + \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\!\bigl[\log\sigma(-\mathbf{v}_{w_i}^\top \mathbf{v}_w)\bigr].$$
+First compute the scalar log-sigmoid derivatives via the chain rule:
+$$\frac{\mathrm{d}}{\mathrm{d}z}\log\sigma(z) = \frac{\sigma(z)(1 - \sigma(z))}{\sigma(z)} = 1 - \sigma(z), \qquad \frac{\mathrm{d}}{\mathrm{d}z}\log\sigma(-z) = \frac{-\sigma(-z)(1 - \sigma(-z))}{\sigma(-z)} = -\sigma(z).$$
+Applying the multivariate chain rule with $\nabla_{\mathbf{v}_w}(\mathbf{v}_u^\top \mathbf{v}_w) = \mathbf{v}_u$ and passing $\nabla_{\mathbf{v}_w}$ inside the finite expectation $\mathbb{E}_{w_i \sim P_n}[\cdot] = \sum_{u \in V} P_n(u)[\cdot]$ by linearity:
+$$\nabla_{\mathbf{v}_w} J(\mathbf{v}_w) = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr]\mathbf{v}_c - \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\!\bigl[\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}\bigr].$$
+Replacing each expectation with a single draw $w_i \sim P_n$ gives the unbiased Monte Carlo stochastic gradient used in SGD:
+$$\nabla_{\mathbf{v}_w} J_{\text{emp}}(\mathbf{v}_w) = \underbrace{\bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr]\mathbf{v}_c}_{\text{pull toward true context } c} - \underbrace{\sum_{i=1}^k \sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}}_{\text{push away from noise } w_i}.$$</p>
 </li>
-<li><strong>Sigmoid Function:</strong> Let $\sigma: \mathbb{R} \to (0, 1)$ denote the logistic sigmoid function:
-$$\sigma(z) = \frac{1}{1 + e^{-z}} = \frac{e^z}{1 + e^z}$$
-with key algebraic identities:
-$$\sigma(-z) = 1 - \sigma(z), \qquad \sigma'(z) = \frac{\mathrm{d}}{\mathrm{d}z}\sigma(z) = \sigma(z)\bigl(1 - \sigma(z)\bigr) = \sigma(z)\sigma(-z)$$</li>
-<li><strong>Noise Distribution:</strong> $P_n$ is a probability distribution over $V$ from which negative samples are drawn. In standard Word2Vec (Mikolov et al. 2013), this is the smoothed unigram distribution:
-$$P_n(w) = \frac{f(w)^{3/4}}{\sum_{w' \in V} f(w')^{3/4}}$$</li>
-<li><strong>Negative Samples:</strong> For each observed positive word–context pair $(w, c)$, $k \ge 1$ negative words $w_1, w_2, \dots, w_k \stackrel{\text{i.i.d.}}{\sim} P_n$ are drawn independently from the noise distribution.</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Proposition 3.1 (Per-Pair SGNS Objective):</strong>
-For an observed positive co-occurrence pair $(w, c)$, the expected Skip-Gram with Negative Sampling (SGNS) objective is:
-$$J(\mathbf{v}_w) = \log \sigma(\mathbf{v}_c^\top \mathbf{v}_w) + \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\!\left[ \log \sigma(-\mathbf{v}_{w_i}^\top \mathbf{v}_w) \right]$$
-Given a realized Monte Carlo draw $\{w_1, \dots, w_k\} \stackrel{\text{i.i.d.}}{\sim} P_n$, the stochastic (empirical) objective is:
-$$J_{\text{emp}}(\mathbf{v}_w) = \log \sigma(\mathbf{v}_c^\top \mathbf{v}_w) + \sum_{i=1}^k \log \sigma(-\mathbf{v}_{w_i}^\top \mathbf{v}_w)$$</p>
-</li>
-<li><p><strong>Proposition 3.2 (Exact Expected Gradient and Unbiased Stochastic Estimator w.r.t. $\mathbf{v}_w$):</strong>
-The gradient of the expected objective $J(\mathbf{v}_w)$ with respect to the center-word vector $\mathbf{v}_w$ is:
-$$\nabla_{\mathbf{v}_w} J(\mathbf{v}_w) = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr]\mathbf{v}_c - \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\!\left[\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}\right] = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr]\mathbf{v}_c - k\,\mathbb{E}_{w' \sim P_n}\!\left[\sigma(\mathbf{v}_{w'}^\top \mathbf{v}_w)\,\mathbf{v}_{w'}\right]$$
-Its unbiased Monte Carlo stochastic gradient estimator for a draw $\{w_1, \dots, w_k\} \sim P_n$ is:
-$$\nabla_{\mathbf{v}_w} J_{\text{emp}}(\mathbf{v}_w) = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr]\mathbf{v}_c - \sum_{i=1}^k \sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}$$
-satisfying $\mathbb{E}_{w_1, \dots, w_k \sim P_n}[\nabla_{\mathbf{v}_w} J_{\text{emp}}(\mathbf{v}_w)] = \nabla_{\mathbf{v}_w} J(\mathbf{v}_w)$.</p>
-</li>
-<li><p><strong>Proposition 3.3 (Shifted PMI Factorisation — Levy &amp; Goldberg 2014):</strong>
-When embeddings have unconstrained capacity, the corpus-wide SGNS objective with unigram noise $P_n(c) = P(c)$ is globally maximized when:
-$$\mathbf{v}_c^\top \mathbf{v}_w = \mathrm{PMI}(w, c) - \log k = \log \frac{P(w, c)}{P(w)P(c)} - \log k$$
-(and for general noise $P_n(c)$, $\mathbf{v}_c^\top \mathbf{v}_w = \log \frac{P(w, c)}{P(w)P_n(c)} - \log k$).</p>
+<li><p><strong>Why SGNS approximates a shifted PMI factorisation (Levy &amp; Goldberg, 2014).</strong> Let $\#(w, c)$ be the count of pair $(w, c)$ across the corpus multiset $D$ of $|D| = \sum_{w,c} \#(w, c)$ word–context pairs, with marginals $\#(w) = \sum_c \#(w, c)$ and $\#(c) = \sum_w \#(w, c)$. Summing the expected SGNS objective over all observed pairs and letting $s_{w,c} = \mathbf{v}_c^\top \mathbf{v}_w$:
+$$\mathcal{L} = \sum_{w \in V} \sum_{c \in V} \Bigl[\#(w, c)\log\sigma(s_{w,c}) + k\,\#(w)\,P_n(c)\log\sigma(-s_{w,c})\Bigr].$$
+In the unconstrained (full-rank) limit where each scalar $s_{w,c}$ can be maximized independently, setting $\frac{\partial \mathcal{L}}{\partial s_{w,c}} = 0$ gives
+$$\#(w, c)\bigl[1 - \sigma(s_{w,c})\bigr] - k\,\#(w)\,P_n(c)\,\sigma(s_{w,c}) = 0 \implies e^{s_{w,c}} = \frac{\sigma(s_{w,c})}{1 - \sigma(s_{w,c})} = \frac{\#(w, c)}{k\,\#(w)\,P_n(c)}.$$
+Since $\frac{\partial^2 \mathcal{L}}{\partial s_{w,c}^2} = -\bigl(\#(w,c) + k\#(w)P_n(c)\bigr)\sigma(s_{w,c})(1 - \sigma(s_{w,c})) &lt; 0$, this is the unique global maximum. Taking logarithms for unigram noise $P_n(c) = \#(c)/|D|$ (and analogously $\mathrm{PMI}_{0.75}(w,c) - \log k$ for $P_n(c) \propto \#(c)^{3/4}$):
+$$\mathbf{v}_c^\top \mathbf{v}_w = \log\!\left(\frac{\#(w, c)/|D|}{\bigl(\#(w)/|D|\bigr)\bigl(\#(c)/|D|\bigr)}\right) - \log k = \mathrm{PMI}(w, c) - \log k.$$
+With finite dimension $d \ll |V|$, the matrix of inner products $W C^\top$ has rank at most $d$, so SGNS implicitly computes a frequency-weighted low-rank factorisation of the shifted PMI matrix $\mathrm{PMI}(w, c) - \log k$ (effectively approaching shifted positive PMI, $\max(\mathrm{PMI} - \log k, 0)$, since unobserved pairs cannot diverge to $-\infty$). $\blacksquare$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation-&amp;-Equivalence">Step-by-Step Derivation &amp; Equivalence<a class="anchor-link" href="#Step-by-Step-Derivation-&amp;-Equivalence">¶</a></h3><h4 id="Step-1:-Scalar-Derivatives-of-Log-Sigmoid-Terms">Step 1: Scalar Derivatives of Log-Sigmoid Terms<a class="anchor-link" href="#Step-1:-Scalar-Derivatives-of-Log-Sigmoid-Terms">¶</a></h4><p>Let $z \in \mathbb{R}$. Applying the chain rule and $\sigma'(z) = \sigma(z)\bigl(1 - \sigma(z)\bigr)$:
-$$\frac{\mathrm{d}}{\mathrm{d}z} \log \sigma(z) = \frac{\sigma'(z)}{\sigma(z)} = \frac{\sigma(z)\bigl(1 - \sigma(z)\bigr)}{\sigma(z)} = 1 - \sigma(z) = \sigma(-z)$$
-For the negative-argument term $\log \sigma(-z)$:
-$$\frac{\mathrm{d}}{\mathrm{d}z} \log \sigma(-z) = \frac{1}{\sigma(-z)} \cdot \bigl(-\sigma'(-z)\bigr) = \frac{-\sigma(-z)\bigl(1 - \sigma(-z)\bigr)}{\sigma(-z)} = -\bigl(1 - \sigma(-z)\bigr) = -\sigma(z)$$</p>
-<h4 id="Step-2:-Vector-Gradients-with-Respect-to-$%5Cmathbf%7Bv%7D_w$">Step 2: Vector Gradients with Respect to $\mathbf{v}_w$<a class="anchor-link" href="#Step-2:-Vector-Gradients-with-Respect-to-$%5Cmathbf%7Bv%7D_w$">¶</a></h4><p>Let $z = \mathbf{v}_c^\top \mathbf{v}_w$. Since $\nabla_{\mathbf{v}_w} (\mathbf{v}_c^\top \mathbf{v}_w) = \mathbf{v}_c$, the multivariate chain rule gives:
-$$\nabla_{\mathbf{v}_w} \log \sigma(\mathbf{v}_c^\top \mathbf{v}_w) = \left. \frac{\mathrm{d}}{\mathrm{d}z}\log \sigma(z) \right|_{z = \mathbf{v}_c^\top \mathbf{v}_w} \nabla_{\mathbf{v}_w}(\mathbf{v}_c^\top \mathbf{v}_w) = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr] \mathbf{v}_c$$
-For any fixed negative word $w' \in V$, let $z' = \mathbf{v}_{w'}^\top \mathbf{v}_w$. Since $\nabla_{\mathbf{v}_w}(\mathbf{v}_{w'}^\top \mathbf{v}_w) = \mathbf{v}_{w'}$:
-$$\nabla_{\mathbf{v}_w} \log \sigma(-\mathbf{v}_{w'}^\top \mathbf{v}_w) = \left. \frac{\mathrm{d}}{\mathrm{d}z'} \log \sigma(-z') \right|_{z' = \mathbf{v}_{w'}^\top \mathbf{v}_w} \nabla_{\mathbf{v}_w}(\mathbf{v}_{w'}^\top \mathbf{v}_w) = -\sigma(\mathbf{v}_{w'}^\top \mathbf{v}_w) \mathbf{v}_{w'}$$</p>
-<h4 id="Step-3:-Exact-Expected-Gradient,-Stochastic-Estimator,-and-Mechanical-Interpretation">Step 3: Exact Expected Gradient, Stochastic Estimator, and Mechanical Interpretation<a class="anchor-link" href="#Step-3:-Exact-Expected-Gradient,-Stochastic-Estimator,-and-Mechanical-Interpretation">¶</a></h4><p>Because $V$ is finite, each expectation in $J(\mathbf{v}_w)$ is a finite weighted sum $\mathbb{E}_{w_i \sim P_n}[\log \sigma(-\mathbf{v}_{w_i}^\top \mathbf{v}_w)] = \sum_{w' \in V} P_n(w') \log \sigma(-\mathbf{v}_{w'}^\top \mathbf{v}_w)$, allowing differentiation to pass directly inside the expectation by linearity:
-$$\nabla_{\mathbf{v}_w} \mathbb{E}_{w_i \sim P_n}\!\left[\log \sigma(-\mathbf{v}_{w_i}^\top \mathbf{v}_w)\right] = \sum_{w' \in V} P_n(w')\,\nabla_{\mathbf{v}_w}\log \sigma(-\mathbf{v}_{w'}^\top \mathbf{v}_w) = -\mathbb{E}_{w_i \sim P_n}\!\left[\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}\right]$$
-Combining the positive term with all $k$ identically distributed negative expectations yields the exact gradient of $J(\mathbf{v}_w)$:
-$$\nabla_{\mathbf{v}_w} J(\mathbf{v}_w) = \bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr] \mathbf{v}_c - \sum_{i=1}^k \mathbb{E}_{w_i \sim P_n}\!\left[\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)\,\mathbf{v}_{w_i}\right]$$
-In SGD training, evaluating the full sum over $|V|$ is avoided by replacing each expectation with a single draw $w_i \sim P_n$, giving the unbiased stochastic gradient:
-$$\nabla_{\mathbf{v}_w} J_{\text{emp}}(\mathbf{v}_w) = \underbrace{\bigl[1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)\bigr] \mathbf{v}_c}_{\text{Attractive pull toward true context}} - \underbrace{\sum_{i=1}^k \sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w) \mathbf{v}_{w_i}}_{\text{Repulsive push away from noise}}$$</p>
-<ul>
-<li><strong>Attractive pull toward $\mathbf{v}_c$:</strong> The coefficient $1 - \sigma(\mathbf{v}_c^\top \mathbf{v}_w)$ is the prediction error on the positive pair. When similarity is already high ($\sigma \approx 1$), the update vanishes; when low ($\sigma \approx 0$), it pulls $\mathbf{v}_w$ strongly toward $\mathbf{v}_c$.</li>
-<li><strong>Repulsive push from $\mathbf{v}_{w_i}$:</strong> The coefficient $\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w)$ is the false-positive probability on noise word $w_i$. If a noise word is mistakenly close to $\mathbf{v}_w$, $\sigma \approx 1$ and the gradient strongly repels $\mathbf{v}_w$ away from $\mathbf{v}_{w_i}$.</li>
-</ul>
-<h4 id="Step-4:-Shifted-PMI-Factorisation-(Levy-&amp;-Goldberg-2014)">Step 4: Shifted PMI Factorisation (Levy &amp; Goldberg 2014)<a class="anchor-link" href="#Step-4:-Shifted-PMI-Factorisation-(Levy-&amp;-Goldberg-2014)">¶</a></h4><p>Let $\#(w, c)$ denote the co-occurrence count of pair $(w, c)$ across the training corpus multiset $D$ of all observed word–context pairs, with marginals $\#(w) = \sum_{c' \in V} \#(w, c')$, $\#(c) = \sum_{w' \in V} \#(w', c)$, and total pair count $|D| = \sum_{w, c} \#(w, c)$.
-For clarity, consider the unigram noise distribution $P_n(c) = \frac{\#(c)}{|D|}$. Summing the expected SGNS objective over every observed pair in $D$ and grouping by $(w, c)$:
-$$\mathcal{L} = \sum_{w \in V} \sum_{c \in V} \left[ \#(w, c) \log \sigma(s_{w,c}) + k \cdot \#(w) \cdot \frac{\#(c)}{|D|} \log \sigma(-s_{w,c}) \right]$$
-where $s_{w,c} = \mathbf{v}_c^\top \mathbf{v}_w$.</p>
-<p>In the unconstrained (full-rank) limit where each scalar $s_{w,c}$ can be optimized independently, differentiating $\mathcal{L}$ with respect to $s_{w,c}$ and setting to zero gives:
-$$\frac{\partial \mathcal{L}}{\partial s_{w,c}} = \#(w, c) \bigl[1 - \sigma(s_{w,c})\bigr] - k \frac{\#(w)\#(c)}{|D|} \sigma(s_{w,c}) = 0$$
-Rearranging and using $\frac{\sigma(s)}{1 - \sigma(s)} = e^s$:
-$$e^{s_{w,c}} = \frac{\sigma(s_{w,c})}{1 - \sigma(s_{w,c})} = \frac{\#(w, c) \cdot |D|}{k \cdot \#(w)\#(c)} = \frac{1}{k} \cdot \frac{\#(w, c)/|D|}{\bigl(\#(w)/|D|\bigr)\bigl(\#(c)/|D|\bigr)} = \frac{1}{k} \cdot \frac{P(w, c)}{P(w)P(c)}$$
-Taking natural logarithms yields the optimal inner product:
-$$s_{w,c}^* = \mathbf{v}_c^\top \mathbf{v}_w = \log \left( \frac{P(w, c)}{P(w)P(c)} \right) - \log k = \mathrm{PMI}(w, c) - \log k$$
-Moreover, the second derivative is strictly negative everywhere:
-$$\frac{\partial^2 \mathcal{L}}{\partial s_{w,c}^2} = -\left(\#(w, c) + k\frac{\#(w)\#(c)}{|D|}\right)\sigma(s_{w,c})\bigl(1 - \sigma(s_{w,c})\bigr) &lt; 0$$
-confirming $s_{w,c}^*$ is the unique global maximizer. <em>(When using the $3/4$-power smoothed noise distribution $P_n(c) \propto \#(c)^{3/4}$ from Assumption 4, the identical algebra replaces $P(c)$ by $P_n(c)$, yielding the smoothed shifted PMI $\log\frac{P(w,c)}{P(w)P_n(c)} - \log k$.)</em></p>
-<p><strong>Informal Interpretation:</strong>
-With finite embedding dimension $d \ll |V|$, the matrix of inner products $W C^\top$ has rank at most $d$, so SGNS implicitly computes a weighted low-rank factorisation of the $|V| \times |V|$ shifted PMI matrix $M_{w,c} = \mathrm{PMI}(w, c) - \log k$. Because rare or unobserved pairs have $-\infty$ PMI while low-rank dot products remain finite, SGNS closely mirrors factorising the Shifted Positive PMI (SPPMI) matrix $\max\bigl(\mathrm{PMI}(w, c) - \log k,\, 0\bigr)$, where $-\log k$ acts as a principled threshold requiring co-occurrence to exceed chance by a factor of $k$ to receive a positive dot product.</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Extreme Dot Products:</strong><ul>
-<li>Perfect alignment ($\mathbf{v}_c^\top \mathbf{v}_w \to +\infty$): $\sigma(\mathbf{v}_c^\top \mathbf{v}_w) \to 1 \implies 1 - \sigma \to 0$, cleanly shutting off the attractive pull.</li>
-<li>Strong separation ($\mathbf{v}_{w_i}^\top \mathbf{v}_w \to -\infty$): $\sigma(\mathbf{v}_{w_i}^\top \mathbf{v}_w) \to 0$, cleanly shutting off the repulsive push.</li>
-</ul>
-</li>
-<li><strong>Single Negative Sample ($k = 1$):</strong>
-When $k = 1$, $\log k = 0$, so $\mathbf{v}_c^\top \mathbf{v}_w = \mathrm{PMI}(w, c)$ exactly recovers unshifted Pointwise Mutual Information.</li>
-<li><strong>Large Negative Sample Count ($k \to \infty$):</strong>
-Larger $k$ increases the negative shift $-\log k$, penalizing noisy weak associations and concentrating positive alignment on strongly correlated word–context pairs.</li>
-</ol>
+<p><em>Edge checks:</em> $k = 1 \implies \log k = 0$ recovers unshifted PMI; as $\mathbf{v}_c^\top \mathbf{v}_w \to +\infty$ or $\mathbf{v}_{w_i}^\top \mathbf{v}_w \to -\infty$, the corresponding gradient weights vanish smoothly.</p>
 </div>
 </div>
 </div>
