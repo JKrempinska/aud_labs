@@ -7835,105 +7835,26 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-1-%5BTheory%5D-(Scaled-dot-product-attention)">Problem 1 [Theory] (Scaled dot-product attention)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(Scaled-dot-product-attention)">¶</a></h3><p><strong>Task:</strong>
-Derive scaled dot-product attention $\mathrm{Attn}(Q, K, V) = \mathrm{softmax}(QK^\top / \sqrt{d_k}) V$. Give the variance argument for the $1/\sqrt{d_k}$ scaling (what happens to the softmax as $d_k$ grows without it?).</p>
+<h3 id="Problem-1-%5BTheory%5D-(Scaled-dot-product-attention)">Problem 1 [Theory] (Scaled dot-product attention)<a class="anchor-link" href="#Problem-1-%5BTheory%5D-(Scaled-dot-product-attention)">¶</a></h3><p><strong>Task:</strong> Derive scaled dot-product attention $\mathrm{Attn}(Q, K, V) = \mathrm{softmax}(QK^\top / \sqrt{d_k})V$. Give the variance argument for the $1/\sqrt{d_k}$ scaling (what happens to the softmax as $d_k$ grows without it?).</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><p><strong>Input Matrices:</strong></p>
-<ul>
-<li>Query matrix: $Q \in \mathbb{R}^{n \times d_k}$ with row vectors $q_i \in \mathbb{R}^{1 \times d_k}$ for $i \in \{1, \dots, n\}$.</li>
-<li>Key matrix: $K \in \mathbb{R}^{m \times d_k}$ with row vectors $k_j \in \mathbb{R}^{1 \times d_k}$ for $j \in \{1, \dots, m\}$.</li>
-<li>Value matrix: $V \in \mathbb{R}^{m \times d_v}$ with row vectors $v_j \in \mathbb{R}^{1 \times d_v}$ for $j \in \{1, \dots, m\}$.
-Here $n$ denotes the query sequence length, $m$ denotes the key/value sequence length ($n = m$ in self-attention), $d_k$ denotes the query/key projection dimension, and $d_v$ denotes the value dimension.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $Q \in \mathbb{R}^{n \times d_k}$ (query rows $q_i \in \mathbb{R}^{1 \times d_k}$), $K \in \mathbb{R}^{m \times d_k}$ (key rows $k_j \in \mathbb{R}^{1 \times d_k}$), and $V \in \mathbb{R}^{m \times d_v}$ (value rows $v_j \in \mathbb{R}^{1 \times d_v}$). For the variance analysis of a pair $(i, j)$, assume the $2d_k$ scalar entries $\{q_{i,1}, \dots, q_{i,d_k}, k_{j,1}, \dots, k_{j,d_k}\}$ are mutually independent with $\mathbb{E}[\cdot] = 0$ and $\operatorname{Var}(\cdot) = 1$. The operator $\mathrm{softmax}$ acts row-wise: $\mathrm{softmax}(z)_j = \exp(z_j)/\sum_{l=1}^m \exp(z_l)$.</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Content-based retrieval and dot-product attention.</strong> Each query $q_i$ scores its compatibility with key $k_j$ via the inner product $S_{ij} = q_i k_j^\top = \sum_{l=1}^{d_k} q_{i,l} k_{j,l}$ (collectively $S = QK^\top \in \mathbb{R}^{n \times m}$). Normalizing each row via softmax yields attention weights $A_{ij} \ge 0$ ($\sum_j A_{ij} = 1$), and multiplying by $V$ produces the convex combination $\mathrm{Attn}(Q, K, V)_i = \sum_{j=1}^m A_{ij} v_j$.</p>
 </li>
-<li><p><strong>Probabilistic Modeling of Representation Vectors:</strong>
-For a fixed query–key pair $(i, j)$, assume the $2d_k$ scalar components $\{q_{i,1}, \dots, q_{i,d_k}, k_{j,1}, \dots, k_{j,d_k}\}$ are mutually independent random variables with zero mean and unit variance:
-$$\mathbb{E}[q_{i,l}] = 0, \quad \mathbb{E}[k_{j,l}] = 0, \qquad \operatorname{Var}(q_{i,l}) = 1, \quad \operatorname{Var}(k_{j,l}) = 1 \quad \forall l \in \{1, \dots, d_k\}.$$</p>
+<li><p><strong>Variance of unscaled dot products and $1/\sqrt{d_k}$ scaling.</strong> Using linearity of expectation and mutual independence across all $2d_k$ entries (so $\mathbb{E}[q_{i,l}^2] = \mathbb{E}[k_{j,l}^2] = 1$):
+$$\mathbb{E}[S_{ij}] = \sum_{l=1}^{d_k} \mathbb{E}[q_{i,l}]\,\mathbb{E}[k_{j,l}] = 0,$$
+$$\operatorname{Var}(S_{ij}) = \sum_{l=1}^{d_k} \operatorname{Var}(q_{i,l} k_{j,l}) = \sum_{l=1}^{d_k} \Bigl(\mathbb{E}[q_{i,l}^2]\,\mathbb{E}[k_{j,l}^2] - 0\Bigr) = \sum_{l=1}^{d_k} 1 = d_k \implies \sigma(S_{ij}) = \sqrt{d_k}.$$
+Defining the scaled logit $Z_{ij} = S_{ij} / \sqrt{d_k}$ restores dimension-invariant unit variance (and $Z_{ij} \xrightarrow{d} \mathcal{N}(0, 1)$ by the CLT):
+$$\mathbb{E}[Z_{ij}] = 0, \qquad \operatorname{Var}(Z_{ij}) = \frac{1}{d_k}\operatorname{Var}(S_{ij}) = 1 \implies \mathrm{Attn}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.$$</p>
 </li>
-<li><p><strong>Row-Wise Softmax Operator:</strong>
-For any logit row vector $z = (z_1, \dots, z_m) \in \mathbb{R}^{1 \times m}$, the softmax operator maps $z$ onto the probability simplex $\Delta^{m-1}$:
-$$\mathrm{softmax}(z)_j = \frac{\exp(z_j)}{\sum_{l=1}^m \exp(z_l)}, \quad j \in \{1, \dots, m\}.$$
-Applied to a matrix $Z \in \mathbb{R}^{n \times m}$, $\mathrm{softmax}(Z)$ operates independently on each row.</p>
+<li><p><strong>What happens as $d_k$ grows without scaling.</strong> Writing $S_{ij} = \sqrt{d_k}\,Z_{ij}$, every logit gap $S_{ij^*} - S_{ij} = \sqrt{d_k}(Z_{ij^*} - Z_{ij})$ grows as $\Theta(\sqrt{d_k})$ for fixed $m$ (and the gap above typical logits as $\Theta(\sqrt{d_k \log m})$). For the unique maximum $j^* = \arg\max_j Z_{ij}$ and any $j \ne j^*$ ($\Delta_j = Z_{ij^*} - Z_{ij} &gt; 0$):
+$$\frac{A_{ij}}{A_{ij^*}} = \exp\bigl(-\sqrt{d_k}\,\Delta_j\bigr) \xrightarrow{d_k \to \infty} 0 \implies A_{ij^*} \to 1,\; A_{ij} \to 0.$$
+In this saturated (one-hot) regime, every entry of the softmax Jacobian $\frac{\partial A_{ij}}{\partial S_{il}} = A_{ij}(\delta_{jl} - A_{il})$ vanishes exponentially in $\sqrt{d_k}$. By the chain rule,
+$$\frac{\partial \mathcal{L}}{\partial S_{il}} = \sum_{j=1}^m \frac{\partial \mathcal{L}}{\partial A_{ij}} A_{ij}(\delta_{jl} - A_{il}) \to 0 \implies \frac{\partial \mathcal{L}}{\partial q_i} = \sum_{l=1}^m \frac{\partial \mathcal{L}}{\partial S_{il}} k_l \to \mathbf{0},$$
+causing vanishing gradients that stall optimization of $Q$ and $K$. $\blacksquare$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Scaled Dot-Product Attention:</strong>
-The output representation for query sequence $Q$ attending over key–value pairs $(K, V)$ is:
-$$\mathrm{Attn}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V$$
-whose $i$-th row is the convex combination of value rows:
-$$\mathrm{Attn}(Q, K, V)_i = \sum_{j=1}^m A_{ij} v_j, \qquad A_{ij} = \frac{\exp\!\left(\frac{q_i k_j^\top}{\sqrt{d_k}}\right)}{\sum_{l=1}^m \exp\!\left(\frac{q_i k_l^\top}{\sqrt{d_k}}\right)}.$$</p>
-</li>
-<li><p><strong>Variance of Unscaled Dot Products:</strong>
-The unscaled affinity score $S_{ij} = q_i k_j^\top = \sum_{l=1}^{d_k} q_{i,l} k_{j,l}$ has zero mean and variance equal to $d_k$:
-$$\mathbb{E}[S_{ij}] = 0, \qquad \operatorname{Var}(S_{ij}) = d_k, \qquad \sigma(S_{ij}) = \sqrt{d_k}.$$</p>
-</li>
-<li><p><strong>Variance Normalization via $1/\sqrt{d_k}$:</strong>
-The scaled logit $Z_{ij} = \frac{S_{ij}}{\sqrt{d_k}}$ satisfies:
-$$\mathbb{E}[Z_{ij}] = 0, \qquad \operatorname{Var}(Z_{ij}) = 1$$
-independent of the key dimension $d_k$.</p>
-</li>
-<li><p><strong>Softmax Saturation and Vanishing Gradients Without Scaling:</strong>
-Without the $1/\sqrt{d_k}$ factor, the standard deviation of $S_{ij}$ grows as $\sqrt{d_k}$, pushing pairwise logit differences to scale as $\Theta(\sqrt{d_k})$ (and the maximum logit above typical logits as $\Theta(\sqrt{d_k \log m})$). As $d_k \to \infty$, the softmax output collapses toward a one-hot vector (hard $\operatorname{argmax}$), where the softmax Jacobian $\frac{\partial s_j}{\partial z_l} = s_j(\delta_{jl} - s_l)$ vanishes exponentially, stalling gradient-based training of $Q$ and $K$.</p>
-</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Attention-as-Differentiable-Content-Based-Retrieval">Step 1: Attention as Differentiable Content-Based Retrieval<a class="anchor-link" href="#Step-1:-Attention-as-Differentiable-Content-Based-Retrieval">¶</a></h4><p>Given query row $q_i \in \mathbb{R}^{1 \times d_k}$ and key row $k_j \in \mathbb{R}^{1 \times d_k}$, their bilinear similarity is the Euclidean inner product:
-$$S_{ij} = q_i k_j^\top = \sum_{l=1}^{d_k} q_{i,l} k_{j,l}$$
-Collecting all $n \times m$ query–key pairs in matrix form gives $S = Q K^\top \in \mathbb{R}^{n \times m}$.
-Applying the row-wise softmax produces normalized, non-negative attention weights $A = \mathrm{softmax}(S) \in \mathbb{R}^{n \times m}$ with $\sum_{j=1}^m A_{ij} = 1$, and multiplying by $V \in \mathbb{R}^{m \times d_v}$ retrieves the weighted value summary:
-$$\mathrm{Attn}_{\text{unscaled}}(Q, K, V) = \mathrm{softmax}(Q K^\top) V$$</p>
-<h4 id="Step-2:-Mean-and-Variance-of-the-Unscaled-Dot-Product">Step 2: Mean and Variance of the Unscaled Dot Product<a class="anchor-link" href="#Step-2:-Mean-and-Variance-of-the-Unscaled-Dot-Product">¶</a></h4><p>Consider the scalar logit $S_{ij} = \sum_{l=1}^{d_k} q_{i,l} k_{j,l}$.
-By linearity of expectation and mutual independence of $q_{i,l}$ and $k_{j,l}$:
-$$\mathbb{E}[S_{ij}] = \sum_{l=1}^{d_k} \mathbb{E}[q_{i,l} k_{j,l}] = \sum_{l=1}^{d_k} \mathbb{E}[q_{i,l}]\,\mathbb{E}[k_{j,l}] = \sum_{l=1}^{d_k} 0 \cdot 0 = 0$$
-Because the products $q_{i,l} k_{j,l}$ are mutually independent across $l \in \{1, \dots, d_k\}$:
-$$\operatorname{Var}(S_{ij}) = \operatorname{Var}\!\left(\sum_{l=1}^{d_k} q_{i,l} k_{j,l}\right) = \sum_{l=1}^{d_k} \operatorname{Var}(q_{i,l} k_{j,l})$$
-For each coordinate $l$, using independence of $q_{i,l}$ and $k_{j,l}$ and $\mathbb{E}[q_{i,l}^2] = \operatorname{Var}(q_{i,l}) + (\mathbb{E}[q_{i,l}])^2 = 1$ (likewise $\mathbb{E}[k_{j,l}^2] = 1$):
-$$\operatorname{Var}(q_{i,l} k_{j,l}) = \mathbb{E}[(q_{i,l} k_{j,l})^2] - \bigl(\mathbb{E}[q_{i,l} k_{j,l}]\bigr)^2 = \mathbb{E}[q_{i,l}^2]\,\mathbb{E}[k_{j,l}^2] - 0 = 1 \cdot 1 = 1$$
-Summing over all $d_k$ coordinates:
-$$\operatorname{Var}(S_{ij}) = \sum_{l=1}^{d_k} 1 = d_k \implies \sigma(S_{ij}) = \sqrt{d_k}$$</p>
-<h4 id="Step-3:-Variance-Stabilization-via-$1/%5Csqrt%7Bd_k%7D$-Scaling">Step 3: Variance Stabilization via $1/\sqrt{d_k}$ Scaling<a class="anchor-link" href="#Step-3:-Variance-Stabilization-via-$1/%5Csqrt%7Bd_k%7D$-Scaling">¶</a></h4><p>Define the scaled logit $Z_{ij} = \frac{S_{ij}}{\sqrt{d_k}}$. Using linearity of expectation and $\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$:
-$$\mathbb{E}[Z_{ij}] = \frac{1}{\sqrt{d_k}}\mathbb{E}[S_{ij}] = 0, \qquad \operatorname{Var}(Z_{ij}) = \left(\frac{1}{\sqrt{d_k}}\right)^2 \operatorname{Var}(S_{ij}) = \frac{d_k}{d_k} = 1$$
-Moreover, by the Lindeberg–Lévy Central Limit Theorem, as $d_k \to \infty$:
-$$Z_{ij} = \frac{1}{\sqrt{d_k}} \sum_{l=1}^{d_k} q_{i,l} k_{j,l} \xrightarrow{d} \mathcal{N}(0, 1)$$
-Substituting $Z = QK^\top / \sqrt{d_k}$ into the attention equation yields the scaled dot-product attention mechanism:
-$$\mathrm{Attn}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V$$</p>
-<h4 id="Step-4:-What-Happens-to-Softmax-as-$d_k$-Grows-Without-Scaling?">Step 4: What Happens to Softmax as $d_k$ Grows Without Scaling?<a class="anchor-link" href="#Step-4:-What-Happens-to-Softmax-as-$d_k$-Grows-Without-Scaling?">¶</a></h4><p>Suppose we omit $1/\sqrt{d_k}$ and apply $\mathrm{softmax}$ directly to $S_{i,:} = \sqrt{d_k}\,Z_{i,:}$:</p>
-<ol>
-<li><p><strong>Diverging Logit Spread:</strong>
-Because $S_{ij} = \sqrt{d_k}\,Z_{ij}$ with $Z_{ij} \approx \mathcal{N}(0, 1)$, every pairwise logit gap scales proportionally to $\sqrt{d_k}$: $S_{ij^*} - S_{ij} = \sqrt{d_k}(Z_{ij^*} - Z_{ij})$. For $m$ keys, the gap between the maximum logit $S_{(1)}$ and typical logits scales as $\Theta(\sqrt{d_k \log m})$, and for fixed $m$ even the margin to the runner-up $S_{(1)} - S_{(2)}$ scales linearly with $\sqrt{d_k}$.</p>
-</li>
-<li><p><strong>Collapse to a One-Hot Distribution (Hard Argmax):</strong>
-Let $j^* = \arg\max_j Z_{ij}$ (assumed unique, which holds with probability 1 for continuous distributions). For every competitor $j \ne j^*$, $\Delta_j = Z_{ij^*} - Z_{ij} &gt; 0$, so:
-$$\frac{A_{ij}}{A_{ij^*}} = \exp(S_{ij} - S_{ij^*}) = \exp\bigl(-\sqrt{d_k}\,\Delta_j\bigr) \xrightarrow{d_k \to \infty} 0$$
-Consequently, $A_{ij^*} \to 1$ and $A_{ij} \to 0$ for all $j \ne j^*$.</p>
-</li>
-<li><p><strong>Exponentially Vanishing Gradients:</strong>
-Let $s = \mathrm{softmax}(z) \in \mathbb{R}^m$. The softmax Jacobian $J \in \mathbb{R}^{m \times m}$ has entries:
-$$\frac{\partial s_j}{\partial z_l} = s_j(\delta_{jl} - s_l) = \begin{cases} s_j(1 - s_j), &amp; j = l, \\ -s_j s_l, &amp; j \ne l. \end{cases}$$
-In the saturated regime ($s_{j^*} \to 1$ and $s_j = O(e^{-\sqrt{d_k}\Delta_j}) \to 0$ for $j \ne j^*$):</p>
-<ul>
-<li>Diagonal winner entry: $s_{j^*}(1 - s_{j^*}) = s_{j^*}\sum_{j \ne j^*} s_j \to 0$.</li>
-<li>Diagonal non-winner entries ($j \ne j^*$): $s_j(1 - s_j) \to 0$.</li>
-<li>Off-diagonal entries ($j \ne l$): $-s_j s_l \to 0$.
-By the chain rule, for any scalar loss $\mathcal{L}$, the logit gradients vanish:
-$$\frac{\partial \mathcal{L}}{\partial S_{il}} = \sum_{j=1}^m \frac{\partial \mathcal{L}}{\partial A_{ij}} A_{ij}(\delta_{jl} - A_{il}) \xrightarrow{d_k \to \infty} 0$$
-and hence the gradients with respect to the query and key rows vanish exponentially in $\sqrt{d_k}$:
-$$\frac{\partial \mathcal{L}}{\partial q_i} = \sum_{l=1}^m \frac{\partial \mathcal{L}}{\partial S_{il}} k_l \to \mathbf{0}, \qquad \frac{\partial \mathcal{L}}{\partial k_l} = \sum_{i=1}^n \frac{\partial \mathcal{L}}{\partial S_{il}} q_i \to \mathbf{0}.$$
-Scaling by $1/\sqrt{d_k}$ keeps logits at unit variance, maintaining well-conditioned gradients across arbitrary head dimensions. $\blacksquare$</li>
-</ul>
-</li>
-</ol>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Dimensional Consistency ($d_k = 1$):</strong>
-When $d_k = 1$, $1/\sqrt{d_k} = 1$. The scalar product $q_i k_j$ already has unit variance $\operatorname{Var}(q_i k_j) = 1$, so no rescaling occurs.</li>
-<li><strong>Orthogonal Queries and Keys:</strong>
-If $q_i k_j^\top = 0$ for all $j$, then $Z_{ij} = 0$ and $A_{ij} = 1/m$ (uniform attention), invariant to $d_k$.</li>
-<li><strong>Thermodynamic Temperature Analogy:</strong>
-Scaling by $1/\sqrt{d_k}$ is mathematically identical to setting Boltzmann temperature $T = \sqrt{d_k}$ in $p_j \propto \exp(E_j / T)$, preventing the distribution from freezing into a single ground state as the number of additive degrees of freedom $d_k$ increases.</li>
-</ol>
+<p><em>Edge checks:</em> $d_k = 1 \implies 1/\sqrt{d_k} = 1$ (no rescaling needed); orthogonal queries and keys ($S_{ij} = 0$) give uniform attention $1/m$ regardless of $d_k$.</p>
 </div>
 </div>
 </div>
@@ -7944,99 +7865,30 @@ Scaling by $1/\sqrt{d_k}$ is mathematically identical to setting Boltzmann tempe
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-2-%5BTheory%5D-(Permutation-equivariance-&amp;-Positional-Encodings)">Problem 2 [Theory] (Permutation equivariance &amp; Positional Encodings)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Permutation-equivariance-&amp;-Positional-Encodings)">¶</a></h3><p><strong>Task:</strong>
-Show that self-attention is permutation-equivariant, i.e. permuting the input rows permutes the output rows identically. Explain why this forces the use of positional encodings, and analyse the sinusoidal encoding’s ability to represent relative positions.</p>
+<h3 id="Problem-2-%5BTheory%5D-(Permutation-equivariance-&amp;-positional-encodings)">Problem 2 [Theory] (Permutation equivariance &amp; positional encodings)<a class="anchor-link" href="#Problem-2-%5BTheory%5D-(Permutation-equivariance-&amp;-positional-encodings)">¶</a></h3><p><strong>Task:</strong> Show that self-attention is permutation-equivariant, i.e. permuting the input rows permutes the output rows identically. Explain why this forces the use of positional encodings, and analyse the sinusoidal encoding's ability to represent relative positions.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><p><strong>Input Sequence Representation:</strong>
-Let $X \in \mathbb{R}^{n \times d}$ be an input sequence matrix where row $i \in \{1, \dots, n\}$ is the token row vector $x_i \in \mathbb{R}^{1 \times d}$ at sequence index $i$.
-Let $W_Q, W_K \in \mathbb{R}^{d \times d_k}$, $W_V \in \mathbb{R}^{d \times d_v}$, and $W_O \in \mathbb{R}^{d_v \times d_{\mathrm{out}}}$ be the linear projection matrices.
-The self-attention mapping $f: \mathbb{R}^{n \times d} \to \mathbb{R}^{n \times d_{\mathrm{out}}}$ is:
-$$f(X) = \mathrm{softmax}\!\left(\frac{(X W_Q)(X W_K)^\top}{\sqrt{d_k}}\right) (X W_V) W_O.$$</p>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $X \in \mathbb{R}^{n \times d}$ have token rows $x_i \in \mathbb{R}^{1 \times d}$ and self-attention map
+$$f(X) = \mathrm{softmax}\!\left(\frac{(XW_Q)(XW_K)^\top}{\sqrt{d_k}}\right)(XW_V)W_O,$$
+with $W_Q, W_K \in \mathbb{R}^{d \times d_k}$, $W_V \in \mathbb{R}^{d \times d_v}$, $W_O \in \mathbb{R}^{d_v \times d_{\mathrm{out}}}$. Let $P \in \{0, 1\}^{n \times n}$ be the permutation matrix for a bijection $\pi$ on $\{1, \dots, n\}$ ($P_{ij} = \delta_{j, \pi(i)}$, so $(PX)_i = x_{\pi(i)}$ and $P^\top P = P P^\top = I_n$). For positional encodings, assume $d \in 2\mathbb{N}_{\ge 1}$ is even and define $PE \in \mathbb{R}^{n \times d}$ by $PE_{(\mathrm{pos}, 2i)} = \sin(\omega_i\,\mathrm{pos})$, $PE_{(\mathrm{pos}, 2i+1)} = \cos(\omega_i\,\mathrm{pos})$ with $\omega_i = 10000^{-2i/d}$ for $i \in \{0, \dots, d/2 - 1\}$.</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Proof of permutation equivariance ($f(PX) = P f(X)$).</strong> Setting $\tilde{X} = PX$ gives $\tilde{Q} = PQ$, $\tilde{K} = PK$, $\tilde{V} = PV$, and scaled logits:
+$$\tilde{S} = \frac{(PQ)(PK)^\top}{\sqrt{d_k}} = P\left(\frac{QK^\top}{\sqrt{d_k}}\right)P^\top = P S P^\top \implies \tilde{S}_{ij} = S_{\pi(i), \pi(j)}.$$
+Applying row-wise softmax and re-indexing the sum via the bijection $m = \pi(l)$:
+$$\tilde{A}_{ij} = \frac{\exp(S_{\pi(i), \pi(j)})}{\sum_{l=1}^n \exp(S_{\pi(i), \pi(l)})} = \frac{\exp(S_{\pi(i), \pi(j)})}{\sum_{m=1}^n \exp(S_{\pi(i), m})} = A_{\pi(i), \pi(j)} \implies \tilde{A} = P A P^\top.$$
+Multiplying by $\tilde{V} = PV$ and using $P^\top P = I_n$, then projecting by $W_O$:
+$$f(PX) = (P A P^\top)(P V)W_O = P A (P^\top P) V W_O = P(A V W_O) = P f(X). \quad \blacksquare$$</p>
 </li>
-<li><p><strong>Permutation Matrix:</strong>
-Let $\pi: \{1, \dots, n\} \to \{1, \dots, n\}$ be an arbitrary permutation (bijection) of sequence indices.
-The associated permutation matrix $P \in \{0, 1\}^{n \times n}$ has entries:
-$$P_{ij} = \begin{cases} 1, &amp; \text{if } j = \pi(i), \\ 0, &amp; \text{otherwise.} \end{cases}$$
-Left-multiplication by $P$ permutes rows according to $\pi$: $(PX)_i = x_{\pi(i)}$. Moreover, $P$ is orthogonal:
-$$P^\top P = P P^\top = I_n, \qquad P^{-1} = P^\top.$$</p>
+<li><p><strong>Why positional encodings are required.</strong> Because $f(PX) = P f(X)$, pure self-attention treats a sentence as an unordered multiset: reordering words (<em>"dog chased cat"</em> vs. <em>"cat chased dog"</em>) yields the exact same token vectors merely permuted, and any mean/sum pooling becomes completely permutation-invariant ($\frac{1}{n}\mathbf{1}^\top f(PX) = \frac{1}{n}\mathbf{1}^\top f(X)$). Defining the position-encoded layer $g(X) = f(X + PE)$ binds tokens to fixed slot vectors $PE$, breaking equivariance whenever $P \cdot PE \ne PE$:
+$$g(PX) = f(PX + PE) \ne f\bigl(P(X + PE)\bigr) = P f(X + PE) = P g(X).$$</p>
 </li>
-<li><p><strong>Sinusoidal Positional Encoding:</strong>
-Assume the model dimension is even, $d \in 2\mathbb{N}_{\ge 1}$, so $d/2 \in \mathbb{N}_{\ge 1}$ is an integer. For position $\mathrm{pos} \in \{0, 1, \dots, n - 1\}$ and pair index $i \in \{0, 1, \dots, \frac{d}{2} - 1\}$, the sinusoidal positional encoding matrix $PE \in \mathbb{R}^{n \times d}$ has entries:
-$$PE_{(\mathrm{pos},\, 2i)} = \sin(\omega_i \cdot \mathrm{pos}), \qquad PE_{(\mathrm{pos},\, 2i+1)} = \cos(\omega_i \cdot \mathrm{pos})$$
-with geometrically spaced angular frequencies:
-$$\omega_i = \frac{1}{10000^{2i/d}}, \qquad i \in \left\{0, 1, \dots, \frac{d}{2} - 1\right\}.$$</p>
+<li><p><strong>Relative position representation in sinusoidal encodings.</strong> For channel pair $(2i, 2i+1)$, write $p_{\mathrm{pos}, i} = \bigl(\sin(\omega_i\,\mathrm{pos}),\, \cos(\omega_i\,\mathrm{pos})\bigr)^\top$. Applying angle-addition identities to shift $\mathrm{pos} \mapsto \mathrm{pos} + k$ ($k \in \mathbb{Z}$):
+$$\begin{pmatrix} \sin\bigl(\omega_i(\mathrm{pos} + k)\bigr) \\ \cos\bigl(\omega_i(\mathrm{pos} + k)\bigr) \end{pmatrix} = \underbrace{\begin{pmatrix} \cos(\omega_i k) &amp; \sin(\omega_i k) \\ -\sin(\omega_i k) &amp; \cos(\omega_i k) \end{pmatrix}}_{R(\omega_i k) \in \mathrm{SO}(2)} \begin{pmatrix} \sin(\omega_i\,\mathrm{pos}) \\ \cos(\omega_i\,\mathrm{pos}) \end{pmatrix}.$$
+Stacking all $d/2$ blocks yields a position-independent orthogonal matrix $M_k = \mathrm{diag}\bigl(R(\omega_0 k), \dots, R(\omega_{d/2-1} k)\bigr)$ satisfying $PE_{\mathrm{pos}+k}^\top = M_k PE_{\mathrm{pos}}^\top$. Moreover, by $\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$:
+$$\langle PE_{\mathrm{pos}}, PE_{\mathrm{pos}+k} \rangle = \sum_{i=0}^{d/2-1} \cos(\omega_i k),$$
+which depends strictly on relative offset $k$ (symmetric in $|k|$). Inside attention logits $(PE_{\mathrm{pos}} W_Q)(PE_{\mathrm{pos}+k} W_K)^\top$, learned projections can combine the antisymmetric $\pm\sin(\omega_i k)$ terms of $M_k$ to attend to <em>directed</em> relative offsets (e.g., $k = -1$ vs. $+1$) across wavelengths from $2\pi$ to $2\pi \cdot 10^4$ tokens. $\blacksquare$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Permutation Equivariance:</strong>
-For every permutation matrix $P \in \{0, 1\}^{n \times n}$ and input $X \in \mathbb{R}^{n \times d}$:
-$$f(P X) = P f(X).$$</p>
-</li>
-<li><p><strong>Necessity of Positional Encodings:</strong>
-Because $f(PX) = P f(X)$, pure self-attention treats its input as an unordered multiset of token vectors rather than an ordered sequence. Defining the position-encoded layer $g(X) = f(X + PE)$, permuting the token sequence $X \mapsto PX$ binds the permuted tokens to the <em>fixed</em> positional encodings $PE$ (not $P \cdot PE$), thereby breaking permutation equivariance:
-$$g(P X) = f(P X + PE) \neq f\bigl(P(X + PE)\bigr) = P f(X + PE) = P g(X)$$
-whenever $P \cdot PE \neq PE$.</p>
-</li>
-<li><p><strong>Relative Position Representation via Linear Transformation:</strong>
-For any integer offset $k \in \mathbb{Z}$, there exists a position-independent orthogonal matrix $M_k \in \mathbb{R}^{d \times d}$ such that for every $\mathrm{pos}$:
-$$PE_{\mathrm{pos} + k}^\top = M_k PE_{\mathrm{pos}}^\top$$
-where $M_k$ is block-diagonal with $2 \times 2$ rotation blocks:
-$$M_k = \mathrm{diag}\!\left(R(\omega_0 k),\, R(\omega_1 k),\, \dots,\, R\!\left(\omega_{\frac{d}{2}-1} k\right)\right), \qquad R(\omega_i k) \in \mathrm{SO}(2).$$
-Furthermore, the raw inner product $\langle PE_{\mathrm{pos}}, PE_{\mathrm{pos}+k} \rangle = \sum_{i=0}^{d/2 - 1} \cos(\omega_i k)$ depends solely on the relative displacement $k$.</p>
-</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Linear-Projections-of-Row-Permuted-Inputs">Step 1: Linear Projections of Row-Permuted Inputs<a class="anchor-link" href="#Step-1:-Linear-Projections-of-Row-Permuted-Inputs">¶</a></h4><p>Let $\tilde{X} = P X$. By associativity of matrix multiplication:
-$$\tilde{Q} = \tilde{X} W_Q = (P X) W_Q = P (X W_Q) = P Q$$
-$$\tilde{K} = \tilde{X} W_K = (P X) W_K = P (X W_K) = P K$$
-$$\tilde{V} = \tilde{X} W_V = (P X) W_V = P (X W_V) = P V$$</p>
-<h4 id="Step-2:-Attention-Logits-Under-Permutation">Step 2: Attention Logits Under Permutation<a class="anchor-link" href="#Step-2:-Attention-Logits-Under-Permutation">¶</a></h4><p>The scaled dot-product affinity matrix for $\tilde{X}$ is:
-$$\tilde{S} = \frac{\tilde{Q} \tilde{K}^\top}{\sqrt{d_k}} = \frac{(P Q)(P K)^\top}{\sqrt{d_k}} = \frac{P Q K^\top P^\top}{\sqrt{d_k}} = P \left(\frac{Q K^\top}{\sqrt{d_k}}\right) P^\top = P S P^\top$$
-Entrywise, since $P_{ia} = \delta_{a, \pi(i)}$ and $P_{jb} = \delta_{b, \pi(j)}$:
-$$\tilde{S}_{ij} = (P S P^\top)_{ij} = \sum_{a=1}^n \sum_{b=1}^n P_{ia} S_{ab} P_{jb} = S_{\pi(i), \pi(j)}$$</p>
-<h4 id="Step-3:-Row-Wise-Softmax-Equivariance">Step 3: Row-Wise Softmax Equivariance<a class="anchor-link" href="#Step-3:-Row-Wise-Softmax-Equivariance">¶</a></h4><p>Let $\tilde{A} = \mathrm{softmax}(\tilde{S})$. Its $(i, j)$-th entry is:
-$$\tilde{A}_{ij} = \frac{\exp(\tilde{S}_{ij})}{\sum_{l=1}^n \exp(\tilde{S}_{il})} = \frac{\exp(S_{\pi(i), \pi(j)})}{\sum_{l=1}^n \exp(S_{\pi(i), \pi(l)})}$$
-Because $\pi$ is a bijection on $\{1, \dots, n\}$, re-indexing the sum via $m = \pi(l)$ visits every index in $\{1, \dots, n\}$ exactly once:
-$$\sum_{l=1}^n \exp(S_{\pi(i), \pi(l)}) = \sum_{m=1}^n \exp(S_{\pi(i), m})$$
-Hence:
-$$\tilde{A}_{ij} = \frac{\exp(S_{\pi(i), \pi(j)})}{\sum_{m=1}^n \exp(S_{\pi(i), m})} = A_{\pi(i), \pi(j)} \implies \tilde{A} = P A P^\top$$</p>
-<h4 id="Step-4:-Value-Aggregation-and-Output-Projection">Step 4: Value Aggregation and Output Projection<a class="anchor-link" href="#Step-4:-Value-Aggregation-and-Output-Projection">¶</a></h4><p>Multiplying $\tilde{A}$ by $\tilde{V}$ and using orthogonality $P^\top P = I_n$:
-$$\tilde{A}\tilde{V} = (P A P^\top)(P V) = P A (P^\top P) V = P A I_n V = P (A V)$$
-Applying the right-hand output projection $W_O$:
-$$f(P X) = (\tilde{A}\tilde{V}) W_O = P (A V) W_O = P (A V W_O) = P f(X)$$
-This proves self-attention is strictly permutation-equivariant. $\blacksquare$</p>
-<h4 id="Step-5:-Why-Permutation-Equivariance-Forces-Positional-Encodings">Step 5: Why Permutation Equivariance Forces Positional Encodings<a class="anchor-link" href="#Step-5:-Why-Permutation-Equivariance-Forces-Positional-Encodings">¶</a></h4><p>In natural language, syntactic structure and meaning depend fundamentally on token order (e.g., <em>"The dog chased the cat"</em> vs. <em>"The cat chased the dog"</em>, or <em>"Not good, quite bad"</em> vs. <em>"Not bad, quite good"</em>).
-Without positional information:</p>
-<ol>
-<li>Every token interacts identically with every other token regardless of distance or ordering.</li>
-<li>Permuting the sentence yields the exact same token representations, merely reordered.</li>
-<li>Any subsequent order-invariant pooling (such as mean pooling $\frac{1}{n}\mathbf{1}_n^\top f(X)$) becomes completely <strong>permutation-invariant</strong>:
-$$\frac{1}{n}\mathbf{1}_n^\top f(PX) = \frac{1}{n}(\mathbf{1}_n^\top P) f(X) = \frac{1}{n}\mathbf{1}_n^\top f(X)$$
-making the model unable to distinguish anagrams or inverted subject–object pairs.</li>
-</ol>
-<p>Adding positional encodings $\tilde{X} = X + PE$ breaks this symmetry: because $PE$ is indexed by sequence slot rather than token identity, $g(PX) = f(PX + PE) \neq P f(X + PE) = P g(X)$.</p>
-<h4 id="Step-6:-Sinusoidal-Encoding-and-Relative-Shifts-as-Linear-Rotations">Step 6: Sinusoidal Encoding and Relative Shifts as Linear Rotations<a class="anchor-link" href="#Step-6:-Sinusoidal-Encoding-and-Relative-Shifts-as-Linear-Rotations">¶</a></h4><p>For channel pair $(2i, 2i+1)$ at position $\mathrm{pos}$, define the 2-D vector:
-$$p_{\mathrm{pos}, i} = \begin{pmatrix} \sin(\omega_i\,\mathrm{pos}) \\ \cos(\omega_i\,\mathrm{pos}) \end{pmatrix}$$
-At shifted position $\mathrm{pos} + k$ ($k \in \mathbb{Z}$), apply the angle-addition identities:
-$$\sin\bigl(\omega_i(\mathrm{pos} + k)\bigr) = \sin(\omega_i\,\mathrm{pos})\cos(\omega_i k) + \cos(\omega_i\,\mathrm{pos})\sin(\omega_i k)$$
-$$\cos\bigl(\omega_i(\mathrm{pos} + k)\bigr) = -\sin(\omega_i\,\mathrm{pos})\sin(\omega_i k) + \cos(\omega_i\,\mathrm{pos})\cos(\omega_i k)$$
-In matrix form:
-$$p_{\mathrm{pos}+k, i} = \begin{pmatrix} \cos(\omega_i k) &amp; \sin(\omega_i k) \\ -\sin(\omega_i k) &amp; \cos(\omega_i k) \end{pmatrix} \begin{pmatrix} \sin(\omega_i\,\mathrm{pos}) \\ \cos(\omega_i\,\mathrm{pos}) \end{pmatrix} = R(\omega_i k)\,p_{\mathrm{pos}, i}$$
-Notice that $R(\omega_i k)^\top R(\omega_i k) = I_2$ and $\det R(\omega_i k) = \cos^2(\omega_i k) + \sin^2(\omega_i k) = 1$, so $R(\omega_i k) \in \mathrm{SO}(2)$ is a 2-D rotation matrix depending <strong>only on the relative offset $k$</strong>. Stacking all $d/2$ blocks yields the orthogonal matrix $M_k = \mathrm{diag}\bigl(R(\omega_0 k), \dots, R(\omega_{d/2-1} k)\bigr) \in \mathbb{R}^{d \times d}$ satisfying $PE_{\mathrm{pos}+k}^\top = M_k PE_{\mathrm{pos}}^\top$ and $M_k^\top M_k = I_d$.</p>
-<h4 id="Step-7:-Inner-Products-and-Directed-Relative-Attention">Step 7: Inner Products and Directed Relative Attention<a class="anchor-link" href="#Step-7:-Inner-Products-and-Directed-Relative-Attention">¶</a></h4><p>The raw inner product between two positional vectors separated by offset $k$ is:
-$$\langle PE_{\mathrm{pos}}, PE_{\mathrm{pos} + k} \rangle = \sum_{i=0}^{d/2-1} \Bigl[\sin(\omega_i\,\mathrm{pos})\sin\bigl(\omega_i(\mathrm{pos}+k)\bigr) + \cos(\omega_i\,\mathrm{pos})\cos\bigl(\omega_i(\mathrm{pos}+k)\bigr)\Bigr] = \sum_{i=0}^{d/2-1} \cos(\omega_i k)$$
-by the identity $\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$. This raw similarity depends exclusively on $|k|$ (it is symmetric in $k$). However, inside attention logits $(PE_{\mathrm{pos}} W_Q)(PE_{\mathrm{pos}+k} W_K)^\top$, the learned bilinear form $W_Q W_K^\top$ can weight the antisymmetric $\pm\sin(\omega_i k)$ off-diagonal components of $R(\omega_i k)$, enabling individual attention heads to distinguish <em>directed</em> relative offsets (e.g., attending specifically 1–2 tokens backward vs. forward) independently of absolute sequence position. $\blacksquare$</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Identity Permutation ($P = I_n$):</strong>
-$f(I_n X) = I_n f(X) = f(X)$, verifying consistency.</li>
-<li><strong>Zero Offset ($k = 0$):</strong>
-$R(0) = I_2 \implies M_0 = I_d$, and $\|PE_{\mathrm{pos}}\|_2^2 = \sum_{i=0}^{d/2-1} \cos(0) = \frac{d}{2}$, confirming uniform Euclidean norm across all positions.</li>
-<li><strong>Multi-Scale Geometric Wavelengths:</strong>
-The wavelengths $\lambda_i = \frac{2\pi}{\omega_i} = 2\pi \cdot 10000^{2i/d}$ span from $\lambda_0 = 2\pi \approx 6.28$ tokens (fine-grained local syntax) to $\lambda_{d/2-1} \approx 2\pi \cdot 10000 \approx 62{,}831$ tokens (macroscopic document structure), providing a multi-scale Fourier basis for position.</li>
-</ol>
+<p><em>Edge checks:</em> $P = I_n \implies f(I_n X) = f(X)$; $k = 0 \implies M_0 = I_d$ and $\|PE_{\mathrm{pos}}\|_2^2 = d/2$ (constant norm across all positions).</p>
 </div>
 </div>
 </div>
@@ -8047,201 +7899,65 @@ The wavelengths $\lambda_i = \frac{2\pi}{\omega_i} = 2\pi \cdot 10000^{2i/d}$ sp
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-3-%5BTheory%5D-(Parameter-count-and-asymptotic-compute)">Problem 3 [Theory] (Parameter count and asymptotic compute)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Parameter-count-and-asymptotic-compute)">¶</a></h3><p><strong>Task:</strong>
-Count the parameters and the asymptotic compute of one multi-head attention layer with $h$ heads and model dimension $d$, and compare with a dense layer of the same width. Justify the $O(n^2 d)$ cost in sequence length $n$.</p>
+<h3 id="Problem-3-%5BTheory%5D-(Parameter-count-and-asymptotic-compute)">Problem 3 [Theory] (Parameter count and asymptotic compute)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Parameter-count-and-asymptotic-compute)">¶</a></h3><p><strong>Task:</strong> Count the parameters and the asymptotic compute of one multi-head attention layer with $h$ heads and model dimension $d$, and compare with a dense layer of the same width. Justify the $O(n^2 d)$ cost in sequence length $n$.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><p><strong>Architectural Hyperparameters:</strong></p>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let input $X \in \mathbb{R}^{n \times d}$ have sequence length $n \ge 1$ and width $d \ge 1$, with $h \ge 1$ heads dividing $d$ evenly so per-head dimension is $d_k = d_v = d / h$ (hence $1 \le h \le d$). One MHA layer applies four linear projections $W_Q, W_K, W_V, W_O \in \mathbb{R}^{d \times d}$ with biases $b_Q, b_K, b_V, b_O \in \mathbb{R}^d$ (equivalently $h$ head blocks of size $d \times d_k$). The reference dense layer of width $d$ is $Y = XW + \mathbf{1}b^\top$ ($W \in \mathbb{R}^{d \times d}$, $b \in \mathbb{R}^d$). We count Multiply-Accumulate operations (MACs; $1 \text{ MAC} \approx 2 \text{ FLOPs}$).</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Parameter count (MHA vs. dense).</strong></p>
 <ul>
-<li>Model representation dimension: $d \in \mathbb{N}_{\ge 1}$ (also denoted $d_{\mathrm{model}}$).</li>
-<li>Sequence length: $n \in \mathbb{N}_{\ge 1}$ (number of tokens in the input sequence).</li>
-<li>Number of attention heads: $h \in \mathbb{N}_{\ge 1}$, where $h$ divides $d$ evenly.</li>
-<li>Per-head projection dimension: $d_k = d_v = \frac{d}{h}$.</li>
+<li><strong>MHA:</strong> Each of $W_Q, W_K, W_V, W_O$ contributes $d^2$ weights and $d$ biases, giving
+$$\mathrm{Params}(\mathrm{MHA}) = 4d^2 \text{ weights} + 4d \text{ biases} = 4d(d + 1).$$
+Crucially, this is <strong>independent of $h$</strong> because $h \cdot (d \cdot d_k) = h \cdot d \cdot (d/h) = d^2$.</li>
+<li><strong>Dense ($d \to d$):</strong> $\mathrm{Params}(\mathrm{Dense}) = d^2 + d = d(d + 1)$.</li>
+<li><strong>Ratio:</strong> $\mathrm{Params}(\mathrm{MHA}) = 4 \times \mathrm{Params}(\mathrm{Dense})$ (while a standard Transformer FFN $d \to 4d \to d$ has $8d^2$ weights, $2\times$ MHA).</li>
 </ul>
 </li>
-<li><p><strong>Multi-Head Attention (MHA) Layer Components:</strong>
-The standard MHA layer projects input $X \in \mathbb{R}^{n \times d}$ into queries, keys, and values, performs parallel attention across $h$ heads, and projects the concatenated outputs:</p>
+<li><p><strong>Asymptotic compute breakdown (MHA vs. dense).</strong></p>
 <ul>
-<li>Query projection: $W_Q \in \mathbb{R}^{d \times d}$, bias $b_Q \in \mathbb{R}^d$.</li>
-<li>Key projection: $W_K \in \mathbb{R}^{d \times d}$, bias $b_K \in \mathbb{R}^d$.</li>
-<li>Value projection: $W_V \in \mathbb{R}^{d \times d}$, bias $b_V \in \mathbb{R}^d$.</li>
-<li>Output projection: $W_O \in \mathbb{R}^{d \times d}$, bias $b_O \in \mathbb{R}^d$.
-<em>(Note: Decomposing into $h$ heads corresponds to slicing each projection into $h$ blocks of shape $d \times d_k$, which is algebraically identical in parameter count and arithmetic operations).</em></li>
+<li><strong>Q, K, V projections</strong> ($X W_Q, X W_K, X W_V$, each $(n \times d)(d \times d)$): $3 n d^2$ MACs.</li>
+<li><strong>Attention scores</strong> ($Q_i K_i^\top$ for $i = 1, \dots, h$, each $(n \times d_k)(d_k \times n)$): $h \cdot n^2 d_k = n^2 (h d_k) = n^2 d$ MACs.</li>
+<li><strong>Row-wise softmax</strong> across $h$ matrices of size $n \times n$: $O(h n^2)$ ops.</li>
+<li><strong>Value aggregation</strong> ($A_i V_i$ for $i = 1, \dots, h$, each $(n \times n)(n \times d_k)$): $h \cdot n^2 d_k = n^2 d$ MACs.</li>
+<li><strong>Output projection</strong> ($H W_O$, size $(n \times d)(d \times d)$): $n d^2$ MACs.</li>
 </ul>
+<p>Summing all terms, and using $h \le d \implies h n^2 \le n^2 d$ to absorb softmax into $O(n^2 d)$:
+$$\mathcal{C}_{\mathrm{MHA}} = 4 n d^2 + 2 n^2 d + O(h n^2) = O(n d^2 + n^2 d), \qquad \mathcal{C}_{\mathrm{Dense}} = n d^2 = O(n d^2).$$</p>
 </li>
-<li><p><strong>Dense Reference Layer:</strong>
-A standard linear/dense layer of width $d$ mapping $\mathbb{R}^d \to \mathbb{R}^d$:
-$$Y = X W + \mathbf{1} b^\top, \quad W \in \mathbb{R}^{d \times d}, \quad b \in \mathbb{R}^d$$
-Applied row-wise across the sequence length $n$.</p>
-</li>
-<li><p><strong>Operation Counting Metric:</strong>
-We report both Multiply-Accumulate operations (MACs) and standard Floating Point Operations (FLOPs, where $1 \text{ MAC} \approx 2 \text{ FLOPs}$).</p>
+<li><p><strong>Comparison &amp; justification of the $O(n^2 d)$ cost.</strong></p>
 </li>
 </ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><p><strong>Parameter Count Comparison:</strong></p>
-<ul>
-<li><strong>Multi-Head Attention Layer:</strong>
-$$\text{Weights: } 4 d^2, \quad \text{Biases: } 4 d, \quad \text{Total: } 4 d^2 + 4 d$$
-<em>Crucially, the parameter count is independent of the number of heads $h$, provided $h \cdot d_k = d$.</em></li>
-<li><strong>Dense Layer ($d \to d$):</strong>
-$$\text{Weights: } d^2, \quad \text{Biases: } d, \quad \text{Total: } d^2 + d$$</li>
-<li><strong>Ratio:</strong>
-$$\frac{\text{Params}(\mathrm{MHA})}{\text{Params}(\mathrm{Dense})} = \frac{4(d^2 + d)}{d^2 + d} = 4$$
-An MHA layer has exactly $4\times$ the parameter count of a single dense layer of the same width.</li>
-</ul>
-</li>
-<li><p><strong>Asymptotic Compute Comparison:</strong></p>
-<ul>
-<li><strong>Multi-Head Attention Layer:</strong>
-$$\mathcal{C}_{\mathrm{MHA}} = 4 n d^2 + 2 n^2 d \text{ MACs} \implies O(n d^2 + n^2 d)$$</li>
-<li><strong>Dense Layer ($d \to d$):</strong>
-$$\mathcal{C}_{\mathrm{Dense}} = n d^2 \text{ MACs} \implies O(n d^2)$$</li>
-</ul>
-</li>
-<li><p><strong>Justification of the $O(n^2 d)$ Term:</strong>
-Every query token $i \in \{1, \dots, n\}$ computes an inner product with every key token $j \in \{1, \dots, n\}$ across all $h$ heads. The $n \times n$ attention affinity matrix requires $n^2 \cdot d_k$ MACs per head; multiplying by $h$ heads yields $h \cdot (n^2 d_k) = n^2 (h d_k) = n^2 d$. Similarly, aggregating the value vectors by the attention weights requires another $h \cdot (n^2 d_k) = n^2 d$ operations.
-When sequence length dominates dimension ($n \gg d$), this pairwise interaction term $O(n^2 d)$ dominates the linear projection term $O(n d^2)$, causing standard self-attention to scale quadratically in compute and memory.</p>
-</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Parameter-Count-of-Multi-Head-Attention">Step 1: Parameter Count of Multi-Head Attention<a class="anchor-link" href="#Step-1:-Parameter-Count-of-Multi-Head-Attention">¶</a></h4><p>The MHA layer consists of four affine transformations:</p>
-<ol>
-<li>Query projection: $W_Q \in \mathbb{R}^{d \times d}$ has $d^2$ weights; $b_Q \in \mathbb{R}^d$ has $d$ biases.</li>
-<li>Key projection: $W_K \in \mathbb{R}^{d \times d}$ has $d^2$ weights; $b_K \in \mathbb{R}^d$ has $d$ biases.</li>
-<li>Value projection: $W_V \in \mathbb{R}^{d \times d}$ has $d^2$ weights; $b_V \in \mathbb{R}^d$ has $d$ biases.</li>
-<li>Output projection: $W_O \in \mathbb{R}^{d \times d}$ has $d^2$ weights; $b_O \in \mathbb{R}^d$ has $d$ biases.</li>
-</ol>
-<p>Summing all four linear blocks:
-$$\text{Total Weights} = d^2 + d^2 + d^2 + d^2 = 4 d^2$$
-$$\text{Total Biases} = d + d + d + d = 4 d$$
-$$\text{Total Parameters} = 4 d^2 + 4 d = 4 d(d + 1)$$</p>
-<p><em>Invariance to $h$:</em>
-If formulated as $h$ distinct head projections where $W_Q^{(i)} \in \mathbb{R}^{d \times d_k}$ with $d_k = d / h$:
-$$\sum_{i=1}^h \text{Params}(W_Q^{(i)}) = h \cdot (d \cdot d_k) = h \cdot \left(d \cdot \frac{d}{h}\right) = d^2$$
-Hence, splitting the representation into multiple heads redistributes the channel subspace without adding or removing a single parameter.</p>
-<h4 id="Step-2:-Parameter-Count-of-Dense-Layer">Step 2: Parameter Count of Dense Layer<a class="anchor-link" href="#Step-2:-Parameter-Count-of-Dense-Layer">¶</a></h4><p>A single dense layer mapping input $X \in \mathbb{R}^{n \times d}$ to output $Y \in \mathbb{R}^{n \times d}$ via $Y = X W + \mathbf{1}b^\top$:</p>
-<ul>
-<li>Weight matrix $W \in \mathbb{R}^{d \times d}$: $d^2$ parameters.</li>
-<li>Bias vector $b \in \mathbb{R}^d$: $d$ parameters.
-$$\text{Total Parameters} = d^2 + d = d(d + 1)$$</li>
-</ul>
-<p>Comparing the two:
-$$\text{Params}(\mathrm{MHA}) = 4 \times \text{Params}(\mathrm{Dense})$$
-<em>(Note: A full Transformer feedforward MLP block consists of two dense layers: $d \to 4d$ and $4d \to d$, containing $d \cdot 4d + 4d \cdot d = 8d^2$ weights, which is twice the parameter count of the MHA block).</em></p>
-<h4 id="Step-3:-Detailed-Step-by-Step-Operation-Breakdown-of-MHA">Step 3: Detailed Step-by-Step Operation Breakdown of MHA<a class="anchor-link" href="#Step-3:-Detailed-Step-by-Step-Operation-Breakdown-of-MHA">¶</a></h4><p>For an input sequence of length $n$ with embedding dimension $d$:</p>
-<ol>
-<li><p><strong>Input Projections ($Q, K, V$):</strong>
-Computing $Q = X W_Q$, $K = X W_K$, $V = X W_V$:</p>
-<ul>
-<li>Each projection is a matrix multiplication $(n \times d) \times (d \times d)$.</li>
-<li>MACs per projection: $n \cdot d \cdot d = n d^2$.</li>
-<li>For all 3 projections:
-$$\mathcal{C}_{\mathrm{proj}} = 3 n d^2 \text{ MACs} \quad (6 n d^2 \text{ FLOPs})$$</li>
-</ul>
-</li>
-<li><p><strong>Per-Head Attention Score Matrix ($Q_i K_i^\top$):</strong>
-For head $i \in \{1, \dots, h\}$, $Q_i \in \mathbb{R}^{n \times d_k}$ and $K_i \in \mathbb{R}^{n \times d_k}$:</p>
-<ul>
-<li>Multiplying $(n \times d_k)$ by $(d_k \times n)$ produces an $n \times n$ matrix.</li>
-<li>MACs per head: $n \cdot n \cdot d_k = n^2 d_k$.</li>
-<li>Across all $h$ heads:
-$$\mathcal{C}_{\mathrm{scores}} = h \cdot (n^2 d_k) = n^2 (h \cdot d_k) = n^2 d \text{ MACs} \quad (2 n^2 d \text{ FLOPs})$$</li>
-</ul>
-</li>
-<li><p><strong>Softmax Normalization:</strong>
-Applying $\mathrm{softmax}\left(\frac{S_i}{\sqrt{d_k}}\right)$ row-wise over each $n \times n$ matrix:</p>
-<ul>
-<li>For each head: scaling, exponentiation, sum reduction, and division over $n \times n$ entries costs $O(n^2)$ FLOPs.</li>
-<li>Across all $h$ heads: $O(h n^2)$ FLOPs.</li>
-</ul>
-</li>
-<li><p><strong>Context Aggregation ($A_i V_i$):</strong>
-For head $i$, multiplying attention matrix $A_i \in \mathbb{R}^{n \times n}$ by values $V_i \in \mathbb{R}^{n \times d_k}$:</p>
-<ul>
-<li>Matrix product $(n \times n) \times (n \times d_k) \implies n \cdot n \cdot d_k = n^2 d_k$ MACs.</li>
-<li>Across all $h$ heads:
-$$\mathcal{C}_{\mathrm{values}} = h \cdot (n^2 d_k) = n^2 (h \cdot d_k) = n^2 d \text{ MACs} \quad (2 n^2 d \text{ FLOPs})$$</li>
-</ul>
-</li>
-<li><p><strong>Output Linear Projection ($W_O$):</strong>
-Concatenating head outputs yields $H \in \mathbb{R}^{n \times d}$. Multiplying $H W_O$:</p>
-<ul>
-<li>Matrix product $(n \times d) \times (d \times d) \implies n \cdot d \cdot d = n d^2$ MACs.
-$$\mathcal{C}_{\mathrm{out}} = n d^2 \text{ MACs} \quad (2 n d^2 \text{ FLOPs})$$</li>
-</ul>
-</li>
-</ol>
-<h4 id="Step-4:-Total-Asymptotic-Complexity-Summation">Step 4: Total Asymptotic Complexity Summation<a class="anchor-link" href="#Step-4:-Total-Asymptotic-Complexity-Summation">¶</a></h4><p>Summing all terms:
-$$\mathcal{C}_{\mathrm{MHA}} = \underbrace{3 n d^2}_{\text{Q, K, V proj}} + \underbrace{n^2 d}_{\text{scores } QK^\top} + \underbrace{O(h n^2)}_{\text{softmax}} + \underbrace{n^2 d}_{\text{aggregation } AV} + \underbrace{n d^2}_{\text{output proj}}$$
-$$\mathcal{C}_{\mathrm{MHA}} = 4 n d^2 + 2 n^2 d + O(h n^2) \text{ MACs}$$
-Since $h \le d$ (as $d_k = d/h \ge 1$), we have $h n^2 \le n^2 d$, so the softmax term $O(h n^2)$ is absorbed into $O(n^2 d)$ and the total asymptotic compute is:
-$$\mathcal{C}_{\mathrm{MHA}} = O(n d^2 + n^2 d)$$</p>
-<h4 id="Step-5:-Dense-Layer-Complexity">Step 5: Dense Layer Complexity<a class="anchor-link" href="#Step-5:-Dense-Layer-Complexity">¶</a></h4><p>For a dense layer $Y = X W + b$ on input $X \in \mathbb{R}^{n \times d}$:</p>
-<ul>
-<li>Matrix product $(n \times d) \times (d \times d) \implies n d^2$ MACs.
-$$\mathcal{C}_{\mathrm{Dense}} = n d^2 \text{ MACs} \implies O(n d^2)$$</li>
-</ul>
-<h4 id="Step-6:-Regime-Analysis-&amp;-Justification-of-the-$O(n%5E2-d)$-Bottleneck">Step 6: Regime Analysis &amp; Justification of the $O(n^2 d)$ Bottleneck<a class="anchor-link" href="#Step-6:-Regime-Analysis-&amp;-Justification-of-the-$O(n%5E2-d)$-Bottleneck">¶</a></h4><p>We compare how compute scales across different operating regimes:</p>
 <table>
 <thead>
 <tr>
-<th>Regime</th>
-<th>Condition</th>
-<th>Dominant MHA Term</th>
-<th>Asymptotic Scaling</th>
-<th>MHA vs. Dense Compute Ratio</th>
+<th style="text-align:left">Regime</th>
+<th style="text-align:left">Condition</th>
+<th style="text-align:left">Dominant MHA Term</th>
+<th style="text-align:left">MHA / Dense Ratio</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Short context</strong></td>
-<td>$n \ll d$</td>
-<td>$4 n d^2$</td>
-<td>$O(n d^2)$</td>
-<td>$\approx 4\times$</td>
+<td style="text-align:left">Short sequence</td>
+<td style="text-align:left">$n \ll d$</td>
+<td style="text-align:left">$4 n d^2$</td>
+<td style="text-align:left">$\approx 4\times$</td>
 </tr>
 <tr>
-<td><strong>Balanced</strong></td>
-<td>$n \approx 2d$</td>
-<td>$4 n d^2 \approx 2 n^2 d$</td>
-<td>$O(n d^2) = O(n^2 d)$</td>
-<td>$\approx 6\times$</td>
+<td style="text-align:left">Crossover</td>
+<td style="text-align:left">$n \approx 2d$</td>
+<td style="text-align:left">$4 n d^2 \approx 2 n^2 d$</td>
+<td style="text-align:left">$\approx 6\times$</td>
 </tr>
 <tr>
-<td><strong>Long context</strong></td>
-<td>$n \gg d$</td>
-<td>$2 n^2 d$</td>
-<td>$O(n^2 d)$</td>
-<td>$\approx \frac{2n}{d} \gg 1$</td>
+<td style="text-align:left">Long sequence</td>
+<td style="text-align:left">$n \gg d$</td>
+<td style="text-align:left">$2 n^2 d$</td>
+<td style="text-align:left">$\approx 2n / d \gg 1$</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Why the $O(n^2 d)$ cost arises:</strong></p>
-<ol>
-<li>A dense layer treats each token independently. There is zero token-to-token communication; the computational graph has $n$ parallel, disconnected paths, resulting in linear cost $O(n d^2)$.</li>
-<li>Multi-head attention explicitly models all-to-all pairwise interactions between tokens. To allow any token to attend to any other token, the mechanism must construct an $n \times n$ affinity graph.</li>
-<li>Every cell $(i, j)$ in that affinity matrix represents an inner product of dimension $d_k$ across $h$ heads, guaranteeing that exactly $h \cdot d_k = d$ operations are performed per pair.</li>
-<li>Hence, the $O(n^2 d)$ cost is the fundamental price of dense, full-context attention. For long sequences (e.g. $n = 32,768$ or $128,000$), $n^2$ grows prohibitively large, motivating linear-attention approximations, FlashAttention (to avoid materializing the $O(n^2)$ matrix in HBM), and sliding-window attention mechanisms.</li>
-</ol>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Extreme Head Counts:</strong><ul>
-<li><strong>Single Head ($h = 1, d_k = d$):</strong> $\text{Params} = 4d^2 + 4d$; MACs $= 4nd^2 + 2n^2 d$.</li>
-<li><strong>Maximal Heads ($h = d, d_k = 1$):</strong> Each head operates on scalars ($d_k=1$). $\text{Params} = 4d^2 + 4d$; MACs $= 4nd^2 + 2n^2 d$. Parameter and arithmetic costs remain identical.</li>
-</ul>
-</li>
-<li><strong>Autoregressive Decoding ($n = 1$ with KV Cache):</strong>
-When generating a single token given a precomputed Key-Value cache of length $T$:<ul>
-<li>Projecting single query $q \in \mathbb{R}^{1 \times d}$: $d^2$ MACs.</li>
-<li>Attention score with cached keys $q K^\top$: $(1 \times d) \times (d \times T) \implies T d$ MACs.</li>
-<li>Aggregation with cached values $A V$: $(1 \times T) \times (T \times d) \implies T d$ MACs.</li>
-<li>Output projection: $d^2$ MACs.</li>
-<li>Compute is $O(d^2 + T d)$, strictly linear in cache length $T$.</li>
-</ul>
-</li>
-</ol>
+<p>A dense layer processes each token independently (no cross-token interaction), so cost scales linearly in $n$ as $O(n d^2)$. Self-attention instead models <strong>all-to-all pairwise token interactions</strong>: every query $i \in \{1, \dots, n\}$ computes a $d_k$-dimensional inner product with every key $j \in \{1, \dots, n\}$ across $h$ heads (cost $h \cdot n^2 d_k = n^2 d$) and forms a weighted sum over all $n$ values (another $n^2 d$). When $n \gg d$, this $O(n^2 d)$ compute and $O(h n^2)$ attention-matrix memory become the primary bottleneck, motivating FlashAttention and sparse/linear attention variants. $\blacksquare$</p>
+<p><em>Edge checks:</em> Single head ($h = 1, d_k = d$) and maximal heads ($h = d, d_k = 1$) have identical parameter and MAC counts ($4d^2 + 4d$ and $4nd^2 + 2n^2 d$); single-token autoregressive decoding with a length-$T$ KV cache costs $O(d^2 + Td)$.</p>
 </div>
 </div>
 </div>
