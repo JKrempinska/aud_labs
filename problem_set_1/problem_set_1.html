@@ -7834,75 +7834,22 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-1-%5BTheory%5D">Problem 1 [Theory]<a class="anchor-link" href="#Problem-1-%5BTheory%5D">¶</a></h3><p><strong>Task:</strong>
-Let $x, y \in \mathbb{R}^d$. Show that if $\|x\|_2 = \|y\|_2 = 1$ then $\|x - y\|_2^2 = 2 (1 - \cos \theta)$, where $\cos \theta$ is the cosine similarity. Deduce that on the unit sphere Euclidean and cosine geometry induce the same ranking of neighbours.</p>
+<h3 id="Problem-1-%5BTheory%5D">Problem 1 [Theory]<a class="anchor-link" href="#Problem-1-%5BTheory%5D">¶</a></h3><p><strong>Task:</strong> Let $x, y \in \mathbb{R}^d$. Show that if $\|x\|_2 = \|y\|_2 = 1$ then $\|x - y\|_2^2 = 2(1 - \cos\theta)$, where $\cos\theta$ is the cosine similarity. Deduce that on the unit sphere Euclidean and cosine geometry induce the same ranking of neighbours.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Space &amp; Vectors:</strong> Let $x, y \in \mathbb{R}^d$ be $d$-dimensional real vectors ($d \ge 1$).</li>
-<li><strong>Inner Product:</strong> The standard Euclidean inner product is defined as:
-$$\langle x, y \rangle = x^\top y = \sum_{i=1}^d x_i y_i$$</li>
-<li><strong>Euclidean Norm:</strong> The standard $\ell_2$ norm is $\|u\|_2 = \sqrt{\langle u, u \rangle} = \sqrt{\sum_{i=1}^d u_i^2}$.</li>
-<li><strong>Unit Sphere Condition:</strong> Both vectors lie on the unit hypersphere $\mathbb{S}^{d-1} = \{u \in \mathbb{R}^d : \|u\|_2 = 1\}$, so:
-$$\|x\|_2 = 1 \quad \text{and} \quad \|y\|_2 = 1$$</li>
-<li><strong>Cosine Similarity:</strong> For non-zero vectors, the cosine similarity corresponds to the cosine of the angle $\theta \in [0, \pi]$ between them:
-$$\cos \theta(x, y) = \frac{\langle x, y \rangle}{\|x\|_2 \|y\|_2}$$
-Under the unit norm condition $\|x\|_2 = \|y\|_2 = 1$, this simplifies directly to:
-$$\cos \theta(x, y) = \langle x, y \rangle$$</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><strong>Proposition 1.1 (Norm Identity):</strong>
-$$\|x - y\|_2^2 = 2\bigl(1 - \cos \theta(x, y)\bigr)$$</li>
-<li><strong>Proposition 1.2 (Equivalence of Neighbour Rankings):</strong>
-Let $q \in \mathbb{S}^{d-1}$ be a fixed query point and let $x_1, x_2 \in \mathbb{S}^{d-1}$ be two arbitrary candidate points on the unit sphere. Then:
-$$\|q - x_1\|_2 \le \|q - x_2\|_2 \iff \cos \theta(q, x_1) \ge \cos \theta(q, x_2)$$
-with equality holding on the left if and only if equality holds on the right. Thus, Euclidean distance and cosine similarity induce identical nearest-neighbour orderings on $\mathbb{S}^{d-1}$.</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Expansion-of-the-squared-Euclidean-distance">Step 1: Expansion of the squared Euclidean distance<a class="anchor-link" href="#Step-1:-Expansion-of-the-squared-Euclidean-distance">¶</a></h4><p>Using the bilinearity and symmetry of the standard Euclidean inner product:
-$$\|x - y\|_2^2 = \langle x - y, x - y \rangle = \langle x, x \rangle - 2\langle x, y \rangle + \langle y, y \rangle$$</p>
-<h4 id="Step-2:-Substitution-of-the-unit-norm-assumption">Step 2: Substitution of the unit norm assumption<a class="anchor-link" href="#Step-2:-Substitution-of-the-unit-norm-assumption">¶</a></h4><p>Since $\|x\|_2^2 = \langle x, x \rangle = 1$ and $\|y\|_2^2 = \langle y, y \rangle = 1$, substituting into the expanded form gives:
-$$\|x - y\|_2^2 = 1 - 2\langle x, y \rangle + 1 = 2 - 2\langle x, y \rangle = 2\bigl(1 - \langle x, y \rangle\bigr)$$</p>
-<h4 id="Step-3:-Expression-in-terms-of-cosine-similarity">Step 3: Expression in terms of cosine similarity<a class="anchor-link" href="#Step-3:-Expression-in-terms-of-cosine-similarity">¶</a></h4><p>Using the definition of cosine similarity on unit vectors, $\langle x, y \rangle = \cos \theta(x, y)$:
-$$\|x - y\|_2^2 = 2\bigl(1 - \cos \theta(x, y)\bigr)$$
-Taking the non-negative square root yields the exact relationship:
-$$\|x - y\|_2 = \sqrt{2\bigl(1 - \cos \theta(x, y)\bigr)}$$</p>
-<h4 id="Step-4:-Strict-monotonic-transformation-and-neighbour-ranking">Step 4: Strict monotonic transformation and neighbour ranking<a class="anchor-link" href="#Step-4:-Strict-monotonic-transformation-and-neighbour-ranking">¶</a></h4><p>Consider the Euclidean distance as a function of cosine similarity $s = \cos \theta \in [-1, 1]$:
-$$f(s) = \sqrt{2(1 - s)}$$
-The function $f$ is continuous on the closed interval $[-1, 1]$ and differentiable on $(-1, 1)$, with first derivative:
-$$f'(s) = \frac{\mathrm{d}}{\mathrm{d}s}\left( (2 - 2s)^{1/2} \right) = \frac{1}{2}(2 - 2s)^{-1/2} \cdot (-2) = -\frac{1}{\sqrt{2(1 - s)}} &lt; 0 \quad \forall s \in (-1, 1)$$
-By the Mean Value Theorem, since $f$ is continuous on $[-1, 1]$ and $f'(s) &lt; 0$ on $(-1, 1)$, $f(s)$ is strictly decreasing across the entire closed domain $[-1, 1]$.</p>
-<p>Now, consider a query $q \in \mathbb{S}^{d-1}$ and two candidate neighbours $x_1, x_2 \in \mathbb{S}^{d-1}$ with respective cosine similarities $s_1 = \cos \theta(q, x_1)$ and $s_2 = \cos \theta(q, x_2)$:</p>
-<ul>
-<li>If $s_1 &gt; s_2$, then because $f$ is strictly decreasing:
-$$\|q - x_1\|_2 = f(s_1) &lt; f(s_2) = \|q - x_2\|_2$$</li>
-<li>If $s_1 = s_2$, then:
-$$\|q - x_1\|_2 = f(s_1) = f(s_2) = \|q - x_2\|_2$$</li>
-<li>If $s_1 &lt; s_2$, then:
-$$\|q - x_1\|_2 = f(s_1) &gt; f(s_2) = \|q - x_2\|_2$$</li>
-</ul>
-<p>Therefore:
-$$\|q - x_1\|_2 \le \|q - x_2\|_2 \iff \cos \theta(q, x_1) \ge \cos \theta(q, x_2)$$
-which proves that on the unit sphere, sorting candidates in ascending order of Euclidean distance produces the exact same permutation (ranking) as sorting them in descending order of cosine similarity (or ascending order of cosine distance $1 - \cos \theta$). $\blacksquare$</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Identical vectors ($\theta = 0$):</strong>
-$$\cos \theta = 1 \implies \|x - y\|_2^2 = 2(1 - 1) = 0 \implies \|x - y\|_2 = 0$$
-This matches the identity of indiscernibles for Euclidean distance.</li>
-<li><strong>Orthogonal vectors ($\theta = \pi/2$):</strong>
-$$\cos \theta = 0 \implies \|x - y\|_2^2 = 2(1 - 0) = 2 \implies \|x - y\|_2 = \sqrt{2}$$
-This matches the Pythagorean theorem in $\mathbb{R}^d$ for two orthogonal unit vectors: $\|x - y\|_2^2 = \|x\|_2^2 + \|y\|_2^2 = 1 + 1 = 2$.</li>
-<li><strong>Antipodal vectors ($\theta = \pi$):</strong>
-$$\cos \theta = -1 \implies \|x - y\|_2^2 = 2(1 - (-1)) = 4 \implies \|x - y\|_2 = 2$$
-This is the maximal Euclidean distance on the unit sphere, corresponding to opposite ends of the sphere diameter.</li>
-<li><strong>Dimensional consistency ($d=1$):</strong>
-For $d=1$, unit vectors are $x, y \in \{-1, +1\}$.<ul>
-<li>If $x = y = 1$, $\cos \theta = 1$, $\|x - y\|_2^2 = 0 = 2(1 - 1)$.</li>
-<li>If $x = 1, y = -1$, $\cos \theta = -1$, $\|x - y\|_2^2 = (1 - (-1))^2 = 4 = 2(1 - (-1))$.
-The formula holds across all dimensions $d \ge 1$.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $x, y \in \mathbb{S}^{d-1} = \{u \in \mathbb{R}^d : \|u\|_2 = 1\}$ ($d \ge 1$) with standard inner product $\langle x, y \rangle = x^\top y$ and Euclidean norm $\|u\|_2 = \sqrt{\langle u, u \rangle}$. The cosine similarity is $\cos\theta(x, y) = \frac{\langle x, y \rangle}{\|x\|_2 \|y\|_2} \in [-1, 1]$ ($\theta \in [0, \pi]$), which simplifies to $\cos\theta(x, y) = \langle x, y \rangle$ on $\mathbb{S}^{d-1}$.</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Squared Euclidean identity.</strong> Expanding the inner product by bilinearity and symmetry, then substituting $\|x\|_2^2 = \|y\|_2^2 = 1$ and $\langle x, y \rangle = \cos\theta(x, y)$:
+$$\|x - y\|_2^2 = \langle x - y, x - y \rangle = \|x\|_2^2 - 2\langle x, y \rangle + \|y\|_2^2 = 1 - 2\cos\theta + 1 = 2(1 - \cos\theta).$$
+Taking the non-negative square root yields $\|x - y\|_2 = \sqrt{2(1 - \cos\theta)}$.</p>
+</li>
+<li><p><strong>Equivalence of neighbour rankings.</strong> Define $f(s) = \sqrt{2(1 - s)}$ on $s = \cos\theta \in [-1, 1]$. The function $f$ is continuous on $[-1, 1]$ and differentiable on $(-1, 1)$ with
+$$f'(s) = \frac{1}{2}(2 - 2s)^{-1/2}(-2) = -\frac{1}{\sqrt{2(1 - s)}} &lt; 0.$$
+By the Mean Value Theorem, $f$ is strictly decreasing on $[-1, 1]$. Therefore, for any query $q \in \mathbb{S}^{d-1}$ and candidates $x_1, x_2 \in \mathbb{S}^{d-1}$:
+$$\|q - x_1\|_2 \le \|q - x_2\|_2 \iff f\bigl(\cos\theta(q, x_1)\bigr) \le f\bigl(\cos\theta(q, x_2)\bigr) \iff \cos\theta(q, x_1) \ge \cos\theta(q, x_2).$$
+Sorting by ascending Euclidean distance thus produces the exact same neighbour ordering as sorting by descending cosine similarity. $\blacksquare$</p>
 </li>
 </ol>
+<p><em>Boundary checks:</em> $\theta = 0 \implies \|x-y\|_2 = 0$; $\theta = \pi/2 \implies \|x-y\|_2 = \sqrt{2}$ (Pythagoras); $\theta = \pi \implies \|x-y\|_2 = 2$ (diameter of $\mathbb{S}^{d-1}$).</p>
 </div>
 </div>
 </div>
@@ -7913,85 +7860,22 @@ The formula holds across all dimensions $d \ge 1$.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-2-%5BTheory%5D">Problem 2 [Theory]<a class="anchor-link" href="#Problem-2-%5BTheory%5D">¶</a></h3><p><strong>Task:</strong>
-Define the cosine distance $d_{\cos}(x, y) = 1 - \cos \theta(x, y)$. Give an explicit counterexample in $\mathbb{R}^2$ showing that $d_{\cos}$ violates the triangle inequality, hence is not a metric. Contrast with the angular distance $\arccos(\cos \theta)/\pi$.</p>
+<h3 id="Problem-2-%5BTheory%5D">Problem 2 [Theory]<a class="anchor-link" href="#Problem-2-%5BTheory%5D">¶</a></h3><p><strong>Task:</strong> Define the cosine distance $d_{\cos}(x, y) = 1 - \cos\theta(x, y)$. Give an explicit counterexample in $\mathbb{R}^2$ showing that $d_{\cos}$ violates the triangle inequality, hence is not a metric. Contrast with the angular distance $\arccos(\cos\theta)/\pi$.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Metric Space Axioms:</strong> A function $d: M \times M \to \mathbb{R}$ on a set $M$ is a metric if and only if for all $u, v, w \in M$:<ul>
-<li><strong>Non-negativity:</strong> $d(u, v) \ge 0$.</li>
-<li><strong>Identity of indiscernibles:</strong> $d(u, v) = 0 \iff u = v$.</li>
-<li><strong>Symmetry:</strong> $d(u, v) = d(v, u)$.</li>
-<li><strong>Triangle inequality:</strong> $d(u, w) \le d(u, v) + d(v, w)$.</li>
-</ul>
-</li>
-<li><strong>Cosine Similarity:</strong> For any non-zero vectors $u, v \in \mathbb{R}^d \setminus \{\mathbf{0}\}$, the cosine similarity is:
-$$\cos \theta(u, v) = \frac{\langle u, v \rangle}{\|u\|_2 \|v\|_2} \in [-1, 1]$$
-where $\theta(u, v) \in [0, \pi]$ is the angle between $u$ and $v$.</li>
-<li><strong>Cosine Distance:</strong> Defined as:
-$$d_{\cos}(u, v) = 1 - \cos \theta(u, v) \in [0, 2]$$</li>
-<li><strong>Angular Distance:</strong> Defined as:
-$$d_{\mathrm{ang}}(u, v) = \frac{\theta(u, v)}{\pi} = \frac{\arccos\bigl(\cos \theta(u, v)\bigr)}{\pi} \in [0, 1]$$</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><strong>Proposition 2.1 (Non-metric nature of cosine distance):</strong>
-The function $d_{\cos}$ is <strong>not</strong> a metric on $\mathbb{R}^2 \setminus \{\mathbf{0}\}$ (nor when restricted to the unit circle $\mathbb{S}^1$) because it violates the triangle inequality: there exist vectors $x, y, z \in \mathbb{R}^2$ such that:
-$$d_{\cos}(x, z) &gt; d_{\cos}(x, y) + d_{\cos}(y, z)$$
-<em>(Note: $d_{\cos}$ also fails the identity of indiscernibles on $\mathbb{R}^d \setminus \{\mathbf{0}\}$ because $d_{\cos}(u, cu) = 0$ for any $c &gt; 0$, but even when restricted to the unit sphere $\mathbb{S}^{d-1}$ where identity of indiscernibles holds, the failure of the triangle inequality definitively disqualifies it as a metric).</em></li>
-<li><strong>Proposition 2.2 (Metric validity of angular distance):</strong>
-The normalized angular distance $d_{\mathrm{ang}}$ is a valid <strong>metric</strong> on the unit sphere $\mathbb{S}^{d-1}$ (equivalently, on the quotient space of rays/directions in $\mathbb{R}^d$), and a <strong>pseudometric</strong> on $\mathbb{R}^d \setminus \{\mathbf{0}\}$ (satisfying non-negativity, symmetry, and the triangle inequality everywhere, while identifying positive scalar multiples $u \sim cu$).</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation-&amp;-Counterexample">Step-by-Step Derivation &amp; Counterexample<a class="anchor-link" href="#Step-by-Step-Derivation-&amp;-Counterexample">¶</a></h3><h4 id="Step-1:-Selection-of-three-vectors-in-$%5Cmathbb%7BR%7D%5E2$">Step 1: Selection of three vectors in $\mathbb{R}^2$<a class="anchor-link" href="#Step-1:-Selection-of-three-vectors-in-$%5Cmathbb%7BR%7D%5E2$">¶</a></h4><p>Choose three unit vectors $x, y, z \in \mathbb{S}^1 \subset \mathbb{R}^2$ corresponding to polar angles $\theta_x = 0$, $\theta_y = \frac{\pi}{4}$ ($45^\circ$), and $\theta_z = \frac{\pi}{2}$ ($90^\circ$):
-$$x = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \quad y = \begin{bmatrix} \cos(\pi/4) \\ \sin(\pi/4) \end{bmatrix} = \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}, \quad z = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$$</p>
-<h4 id="Step-2:-Evaluation-of-pairwise-cosine-similarities">Step 2: Evaluation of pairwise cosine similarities<a class="anchor-link" href="#Step-2:-Evaluation-of-pairwise-cosine-similarities">¶</a></h4><p>Using the inner product on unit vectors $\cos \theta(u, v) = u^\top v$:
-$$\cos \theta(x, y) = 1 \cdot \frac{1}{\sqrt{2}} + 0 \cdot \frac{1}{\sqrt{2}} = \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2} \approx 0.707107$$
-$$\cos \theta(y, z) = \frac{1}{\sqrt{2}} \cdot 0 + \frac{1}{\sqrt{2}} \cdot 1 = \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2} \approx 0.707107$$
-$$\cos \theta(x, z) = 1 \cdot 0 + 0 \cdot 1 = 0$$</p>
-<h4 id="Step-3:-Evaluation-of-pairwise-cosine-distances">Step 3: Evaluation of pairwise cosine distances<a class="anchor-link" href="#Step-3:-Evaluation-of-pairwise-cosine-distances">¶</a></h4><p>Substitute the similarities into $d_{\cos}(u, v) = 1 - \cos \theta(u, v)$:
-$$d_{\cos}(x, y) = 1 - \frac{\sqrt{2}}{2} \approx 0.292893$$
-$$d_{\cos}(y, z) = 1 - \frac{\sqrt{2}}{2} \approx 0.292893$$
-$$d_{\cos}(x, z) = 1 - 0 = 1.000000$$</p>
-<h4 id="Step-4:-Verification-of-the-triangle-inequality-violation">Step 4: Verification of the triangle inequality violation<a class="anchor-link" href="#Step-4:-Verification-of-the-triangle-inequality-violation">¶</a></h4><p>Calculate the sum of the two detour distances:
-$$d_{\cos}(x, y) + d_{\cos}(y, z) = 2\left(1 - \frac{\sqrt{2}}{2}\right) = 2 - \sqrt{2} \approx 0.585786$$
-Now compare $d_{\cos}(x, z)$ with this sum:
-$$d_{\cos}(x, z) = 1.000000 &gt; 0.585786 \approx d_{\cos}(x, y) + d_{\cos}(y, z)$$
-Since $1 &gt; 2 - \sqrt{2}$, the direct distance between $x$ and $z$ strictly exceeds the path passing through intermediate point $y$:
-$$d_{\cos}(x, z) &gt; d_{\cos}(x, y) + d_{\cos}(y, z)$$
-Thus, the triangle inequality is explicitly violated, proving that <strong>$d_{\cos}$ is not a metric</strong>. $\blacksquare$</p>
-<h4 id="Step-5:-Geometric-reason-for-the-failure">Step 5: Geometric reason for the failure<a class="anchor-link" href="#Step-5:-Geometric-reason-for-the-failure">¶</a></h4><p>Using the trigonometric half-angle identity:
-$$d_{\cos}(\theta) = 1 - \cos \theta = 2\sin^2\left(\frac{\theta}{2}\right)$$
-For angles $\theta \in (0, \pi/2)$, the second derivative with respect to $\theta$ is:
-$$\frac{\mathrm{d}^2}{\mathrm{d}\theta^2}(1 - \cos \theta) = \cos \theta &gt; 0$$
-Because $d_{\cos}(\theta)$ is strictly convex on $[0, \pi/2]$ with $d_{\cos}(0) = 0$, it is strictly super-additive along geodesic arcs of the circle:
-$$\text{For } \theta_1, \theta_2 &gt; 0 \text{ with } \theta_1 + \theta_2 \le \frac{\pi}{2}: \quad 1 - \cos(\theta_1 + \theta_2) &gt; (1 - \cos \theta_1) + (1 - \cos \theta_2)$$
-A metric must be sub-additive along geodesic paths; strict convexity causes $d_{\cos}(\theta) \approx \frac{1}{2}\theta^2$ to grow quadratically for small angles, breaking the triangle inequality.</p>
-<hr/>
-<h3 id="Contrast-with-the-Angular-Distance">Contrast with the Angular Distance<a class="anchor-link" href="#Contrast-with-the-Angular-Distance">¶</a></h3><h4 id="1.-Metric-Properties-of-Angular-Distance">1. Metric Properties of Angular Distance<a class="anchor-link" href="#1.-Metric-Properties-of-Angular-Distance">¶</a></h4><p>The angular distance $d_{\mathrm{ang}}(u, v) = \frac{\theta(u, v)}{\pi} = \frac{\arccos(\cos \theta(u, v))}{\pi}$ satisfies all four metric axioms on $\mathbb{S}^{d-1}$:</p>
-<ol>
-<li><strong>Non-negativity:</strong> Since the principal range of $\arccos$ is $[0, \pi]$, $d_{\mathrm{ang}}(u, v) \in [0, 1] \ge 0$.</li>
-<li><strong>Identity of indiscernibles:</strong> $d_{\mathrm{ang}}(u, v) = 0 \iff \theta(u, v) = 0 \iff u = v$ on $\mathbb{S}^{d-1}$ (and $u = cu$ for some $c &gt; 0$ on $\mathbb{R}^d \setminus \{\mathbf{0}\}$).</li>
-<li><strong>Symmetry:</strong> $\cos \theta(u, v) = \cos \theta(v, u) \implies d_{\mathrm{ang}}(u, v) = d_{\mathrm{ang}}(v, u)$.</li>
-<li><strong>Triangle inequality:</strong> On the unit hypersphere $\mathbb{S}^{d-1}$ endowed with the standard Riemannian metric, the geodesic distance between two points along the great circle is exactly the angle $\theta(u, v)$. Because geodesic distance on a Riemannian manifold satisfies the triangle inequality:
-$$\theta(x, z) \le \theta(x, y) + \theta(y, z)$$
-Dividing across by the constant $\pi &gt; 0$:
-$$\frac{\theta(x, z)}{\pi} \le \frac{\theta(x, y)}{\pi} + \frac{\theta(y, z)}{\pi} \implies d_{\mathrm{ang}}(x, z) \le d_{\mathrm{ang}}(x, y) + d_{\mathrm{ang}}(y, z)$$</li>
-</ol>
-<h4 id="2.-Evaluation-on-the-Counterexample-Vectors">2. Evaluation on the Counterexample Vectors<a class="anchor-link" href="#2.-Evaluation-on-the-Counterexample-Vectors">¶</a></h4><p>For our specific three vectors $x, y, z$:
-$$d_{\mathrm{ang}}(x, y) = \frac{\pi/4}{\pi} = \frac{1}{4} = 0.25, \qquad d_{\mathrm{ang}}(y, z) = \frac{\pi/4}{\pi} = \frac{1}{4} = 0.25, \qquad d_{\mathrm{ang}}(x, z) = \frac{\pi/2}{\pi} = \frac{1}{2} = 0.50$$
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>For $u, v \in \mathbb{R}^d \setminus \{\mathbf{0}\}$ with angle $\theta(u, v) = \arccos\bigl(\frac{\langle u, v \rangle}{\|u\|_2 \|v\|_2}\bigr) \in [0, \pi]$, define the cosine distance $d_{\cos}(u, v) = 1 - \cos\theta(u, v) \in [0, 2]$ and the normalized angular distance $d_{\mathrm{ang}}(u, v) = \frac{\theta(u, v)}{\pi} \in [0, 1]$. A metric must satisfy non-negativity, identity of indiscernibles ($d(u, v) = 0 \iff u = v$), symmetry, and the triangle inequality $d(u, w) \le d(u, v) + d(v, w)$.</p>
+<h4 id="Counterexample-in-$%5Cmathbb%7BR%7D%5E2$">Counterexample in $\mathbb{R}^2$<a class="anchor-link" href="#Counterexample-in-$%5Cmathbb%7BR%7D%5E2$">¶</a></h4><p>Choose three unit vectors on $\mathbb{S}^1 \subset \mathbb{R}^2$ at angles $0$, $\pi/4$, and $\pi/2$:
+$$x = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \qquad y = \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}, \qquad z = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.$$
+Their pairwise cosine similarities and cosine distances are:
+$$\cos\theta(x, y) = \cos\theta(y, z) = \frac{\sqrt{2}}{2}, \qquad \cos\theta(x, z) = 0,$$
+$$d_{\cos}(x, y) = d_{\cos}(y, z) = 1 - \frac{\sqrt{2}}{2} \approx 0.2929, \qquad d_{\cos}(x, z) = 1.$$
 Checking the triangle inequality:
-$$d_{\mathrm{ang}}(x, z) = 0.50 \le 0.25 + 0.25 = d_{\mathrm{ang}}(x, y) + d_{\mathrm{ang}}(y, z)$$
-The inequality holds with exact equality because $y$ lies directly on the minimal geodesic arc between $x$ and $z$.</p>
-<h4 id="3.-Ranking-Equivalence-vs.-Algorithmic-Trade-off">3. Ranking Equivalence vs. Algorithmic Trade-off<a class="anchor-link" href="#3.-Ranking-Equivalence-vs.-Algorithmic-Trade-off">¶</a></h4><p>Both $d_{\cos}(\theta) = 1 - \cos \theta$ and $d_{\mathrm{ang}}(\theta) = \theta / \pi$ are strictly increasing functions of $\theta \in [0, \pi]$, so they induce the <strong>exact same nearest-neighbour ranking</strong> as Euclidean distance on $\mathbb{S}^{d-1}$ (Problem 1). However, $d_{\cos}$ is cheaper to evaluate (requiring only a dot product), whereas $d_{\mathrm{ang}}$ pays an additional $\arccos$ call in exchange for genuine metric geometry.</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Collinear vectors in the same direction ($\theta = 0$):</strong>
-$$d_{\cos} = 1 - \cos 0 = 0, \quad d_{\mathrm{ang}} = \frac{0}{\pi} = 0$$</li>
-<li><strong>Collinear vectors in opposite directions ($\theta = \pi$):</strong>
-$$d_{\cos} = 1 - \cos \pi = 2, \quad d_{\mathrm{ang}} = \frac{\pi}{\pi} = 1$$</li>
-<li><strong>Practical Consequence for Algorithms:</strong>
-Spatial indexing data structures like VP-trees, Ball-trees, and metric-based approximate nearest neighbour algorithms rely on the triangle inequality for branch pruning ($d(q, c) \le d(q, x) + d(x, c)$). Using $d_{\cos}$ can erroneously prune true nearest neighbours, whereas $d_{\mathrm{ang}}$ (or the chordal Euclidean distance $\sqrt{2 d_{\cos}}$ on normalized vectors via Problem 1) preserves valid metric bounds.</li>
-</ol>
+$$d_{\cos}(x, y) + d_{\cos}(y, z) = 2 - \sqrt{2} \approx 0.5858 \;&lt;\; 1 = d_{\cos}(x, z).$$
+Hence $d_{\cos}$ violates the triangle inequality and is <strong>not a metric</strong> (even when restricted to $\mathbb{S}^{d-1}$, where positive-scaling degeneracy $d_{\cos}(u, cu) = 0$ is removed). Geometrically, $d_{\cos}(\theta) = 1 - \cos\theta = 2\sin^2(\theta/2)$ has $\frac{\mathrm{d}^2}{\mathrm{d}\theta^2}d_{\cos}(\theta) = \cos\theta &gt; 0$ on $(0, \pi/2)$ with $d_{\cos}(0) = 0$, making it strictly convex and therefore super-additive along small arcs ($\approx \frac{1}{2}\theta^2$). $\blacksquare$</p>
+<h4 id="Contrast-with-Angular-Distance-$d_%7B%5Cmathrm%7Bang%7D%7D-=-%5Carccos(%5Ccos%5Ctheta)/%5Cpi$">Contrast with Angular Distance $d_{\mathrm{ang}} = \arccos(\cos\theta)/\pi$<a class="anchor-link" href="#Contrast-with-Angular-Distance-$d_%7B%5Cmathrm%7Bang%7D%7D-=-%5Carccos(%5Ccos%5Ctheta)/%5Cpi$">¶</a></h4><ul>
+<li><strong>Metric validity:</strong> On $\mathbb{S}^{d-1}$, the angle $\theta(u, v)$ is the Riemannian geodesic (great-circle) distance, which satisfies non-negativity, symmetry, identity of indiscernibles ($\theta = 0 \iff u = v$ on $\mathbb{S}^{d-1}$), and the triangle inequality $\theta(x, z) \le \theta(x, y) + \theta(y, z)$. Dividing by $\pi &gt; 0$ preserves all four axioms, so $d_{\mathrm{ang}}$ is a genuine <strong>metric on $\mathbb{S}^{d-1}$</strong> (and a pseudometric on $\mathbb{R}^d \setminus \{\mathbf{0}\}$).</li>
+<li><strong>On the counterexample:</strong> $d_{\mathrm{ang}}(x, y) = d_{\mathrm{ang}}(y, z) = 0.25$ and $d_{\mathrm{ang}}(x, z) = 0.50 = 0.25 + 0.25$, satisfying the triangle inequality with equality along the geodesic arc.</li>
+<li><strong>Practical trade-off:</strong> Both $d_{\cos}$ and $d_{\mathrm{ang}}$ are strictly increasing in $\theta \in [0, \pi]$ and therefore induce identical neighbour rankings. However, $d_{\cos}$ is cheaper (no $\arccos$), whereas $d_{\mathrm{ang}}$ (or chordal Euclidean distance $\sqrt{2 d_{\cos}}$ on unit vectors) supports valid triangle-inequality pruning in metric trees (VP-trees, Ball-trees).</li>
+</ul>
 </div>
 </div>
 </div>
@@ -8002,115 +7886,32 @@ Spatial indexing data structures like VP-trees, Ball-trees, and metric-based app
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-3-%5BTheory%5D-(Curse-of-dimensionality)">Problem 3 [Theory] (Curse of dimensionality)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Curse-of-dimensionality)">¶</a></h3><p><strong>Task:</strong>
-For $n$ points drawn i.i.d. uniformly in $[0, 1]^d$, argue that the relative gap between the nearest and farthest point from a fixed query, $(D_{\max}-D_{\min})/D_{\min}$, tends to 0 as $d \to \infty$. Separately, show the fraction of the volume of a $d$-ball within an $\varepsilon$-shell of its surface, $1 - (1 - \varepsilon)^d$, tends to 1. Comment on the consequences for nearest-neighbour search.</p>
+<h3 id="Problem-3-%5BTheory%5D-(Curse-of-dimensionality)">Problem 3 [Theory] (Curse of dimensionality)<a class="anchor-link" href="#Problem-3-%5BTheory%5D-(Curse-of-dimensionality)">¶</a></h3><p><strong>Task:</strong> For $n$ points drawn i.i.d. uniformly in $[0, 1]^d$, argue that the relative gap $(D_{\max} - D_{\min})/D_{\min}$ from a fixed query tends to $0$ as $d \to \infty$. Separately, show the volume fraction of a $d$-ball within an $\varepsilon$-shell of its surface, $1 - (1 - \varepsilon)^d$, tends to $1$. Comment on the consequences for nearest-neighbour search.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Domain &amp; Query:</strong> Let the ambient space be the unit hypercube $[0, 1]^d$ in dimension $d \ge 1$. Let $q = (q_1, \dots, q_d) \in [0, 1]^d$ be a fixed query point.</li>
-<li><strong>Data Distribution:</strong> Consider $n \ge 2$ fixed points $\{X^{(1)}, \dots, X^{(n)}\}$ drawn independently and identically distributed (i.i.d.) according to the uniform distribution over $[0, 1]^d$. Each coordinate $X^{(i)}_j \sim \mathrm{Uniform}(0, 1)$ independently for $i \in \{1, \dots, n\}$ and $j \in \{1, \dots, d\}$.</li>
-<li><strong>Euclidean Distance:</strong> The distance from query $q$ to point $X^{(i)}$ is:
-$$D_i = \|X^{(i)} - q\|_2 = \sqrt{\sum_{j=1}^d (X^{(i)}_j - q_j)^2}$$</li>
-<li><strong>Extreme Distances:</strong>
-$$D_{\min} = \min_{1 \le i \le n} D_i \quad \text{and} \quad D_{\max} = \max_{1 \le i \le n} D_i$$</li>
-<li><strong>Relative Distance Contrast:</strong>
-$$\mathcal{R}_d = \frac{D_{\max} - D_{\min}}{D_{\min}}$$</li>
-<li><strong>Geometry of the $d$-Ball:</strong> Let $B_d(R) = \{x \in \mathbb{R}^d : \|x\|_2 \le R\}$ denote the Euclidean ball of radius $R &gt; 0$ with volume $V_d(R) = C_d R^d$, where $C_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)}$. Let $\varepsilon \in (0, 1)$ specify the relative shell thickness.</li>
-</ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><strong>Proposition 3.1 (Distance Concentration / Beyer et al. 1999):</strong>
-For any fixed number of samples $n \ge 2$ and fixed query $q \in [0, 1]^d$:
-$$\frac{D_{\max} - D_{\min}}{D_{\min}} \xrightarrow{p} 0 \quad \text{as } d \to \infty$$
-meaning for every $\epsilon &gt; 0$, $\lim_{d \to \infty} \mathbb{P}\!\left(\frac{D_{\max} - D_{\min}}{D_{\min}} &gt; \epsilon\right) = 0$.</li>
-<li><strong>Proposition 3.2 (Volume Concentration in Boundary Shell):</strong>
-The fraction of the total volume of $B_d(R)$ contained within the outer boundary shell of thickness $\varepsilon R$ is:
-$$f_d(\varepsilon) = \frac{V_d(R) - V_d\bigl(R(1 - \varepsilon)\bigr)}{V_d(R)} = 1 - (1 - \varepsilon)^d$$
-and satisfies:
-$$\lim_{d \to \infty} f_d(\varepsilon) = 1 \quad \text{for any fixed } \varepsilon \in (0, 1)$$</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Part-A:-Relative-Gap-Between-Nearest-and-Farthest-Points">Part A: Relative Gap Between Nearest and Farthest Points<a class="anchor-link" href="#Part-A:-Relative-Gap-Between-Nearest-and-Farthest-Points">¶</a></h4><h5 id="Step-1:-Moments-of-coordinate-wise-squared-distances">Step 1: Moments of coordinate-wise squared distances<a class="anchor-link" href="#Step-1:-Moments-of-coordinate-wise-squared-distances">¶</a></h5><p>For any fixed point $X^{(i)}$, define the $j$-th squared coordinate distance:
-$$Z_{ij} = (X^{(i)}_j - q_j)^2$$
-Since $X^{(i)}_j \sim \mathrm{Uniform}(0, 1)$ independently across $j \in \{1, \dots, d\}$, the random variables $Z_{ij}$ are independent and bounded in $[0, 1]$.
-Compute the mean $\mu_j$ of $Z_{ij}$:
-$$\mu_j = \mathbb{E}[Z_{ij}] = \int_0^1 (u - q_j)^2 \, \mathrm{d}u = \left[ \frac{(u - q_j)^3}{3} \right]_0^1 = \frac{(1 - q_j)^3 - (-q_j)^3}{3} = q_j^2 - q_j + \frac{1}{3}$$
-The quadratic $g(q) = q^2 - q + \frac{1}{3} = \left(q - \frac{1}{2}\right)^2 + \frac{1}{12}$ achieves its minimum at $q = \frac{1}{2}$ with $g(1/2) = \frac{1}{12}$, and its maximum at $q \in \{0, 1\}$ with $g(0) = g(1) = \frac{1}{3}$.
-Thus, for all $j \in \{1, \dots, d\}$:
-$$\frac{1}{12} \le \mu_j \le \frac{1}{3}$$
-Defining the average coordinate mean $\bar{\mu}_d = \frac{1}{d} \sum_{j=1}^d \mu_j$, we have the uniform bounds $\frac{1}{12} \le \bar{\mu}_d \le \frac{1}{3}$.
-Similarly, since each $Z_{ij}$ takes values in $[0, 1]$, by Popoviciu's inequality its variance $\sigma_j^2 = \operatorname{Var}(Z_{ij})$ satisfies $0 &lt; \sigma_j^2 \le \frac{1}{4}$, so $\bar{\sigma}_d^2 = \frac{1}{d}\sum_{j=1}^d \sigma_j^2 \le \frac{1}{4}$.</p>
-<h5 id="Step-2:-Sum-of-components-and-normalized-squared-distance">Step 2: Sum of components and normalized squared distance<a class="anchor-link" href="#Step-2:-Sum-of-components-and-normalized-squared-distance">¶</a></h5><p>The squared Euclidean distance is the sum of $d$ independent bounded random variables:
-$$S_{i,d} = D_i^2 = \sum_{j=1}^d Z_{ij}$$
-By linearity of expectation and independence across coordinates:
-$$\mathbb{E}[S_{i,d}] = \sum_{j=1}^d \mu_j = d \bar{\mu}_d, \qquad \operatorname{Var}(S_{i,d}) = \sum_{j=1}^d \sigma_j^2 = d \bar{\sigma}_d^2$$
-Define the normalized squared distance $Y_{i,d} = \frac{S_{i,d}}{d \bar{\mu}_d} \ge 0$. Its mean and variance are exact:
-$$\mathbb{E}[Y_{i,d}] = \frac{\mathbb{E}[S_{i,d}]}{d \bar{\mu}_d} = 1, \qquad \operatorname{Var}(Y_{i,d}) = \frac{\operatorname{Var}(S_{i,d})}{d^2 \bar{\mu}_d^2} = \frac{\bar{\sigma}_d^2}{d \, \bar{\mu}_d^2}$$
-Using $\bar{\sigma}_d^2 \le \frac{1}{4}$ and $\bar{\mu}_d \ge \frac{1}{12}$ (so $\bar{\mu}_d^2 \ge \frac{1}{144}$):
-$$\operatorname{Var}(Y_{i,d}) \le \frac{1/4}{d \cdot (1/144)} = \frac{36}{d} \to 0 \quad \text{as } d \to \infty$$</p>
-<h5 id="Step-3:-Rigorous-concentration-bound-for-$D_i$-and-extreme-values-(fixed-$n$)">Step 3: Rigorous concentration bound for $D_i$ and extreme values (fixed $n$)<a class="anchor-link" href="#Step-3:-Rigorous-concentration-bound-for-$D_i$-and-extreme-values-(fixed-$n$)">¶</a></h5><p>Notice that $\mathbb{E}\!\left[\frac{D_i}{\sqrt{d\bar{\mu}_d}}\right] = \mathbb{E}[\sqrt{Y_{i,d}}] &lt; \sqrt{\mathbb{E}[Y_{i,d}]} = 1$ by strict Jensen's inequality, so Chebyshev's inequality cannot be applied directly around $1$ to $D_i / \sqrt{d\bar{\mu}_d}$. Instead, for any $y \ge 0$, rationalize the numerator to obtain the elementary inequality:
-$$|\sqrt{y} - 1| = \frac{|y - 1|}{\sqrt{y} + 1} \le |y - 1|$$
-Applying this with $y = Y_{i,d} = \frac{S_{i,d}}{d\bar{\mu}_d}$ yields the pointwise bound:
-$$\left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| = \left|\sqrt{Y_{i,d}} - 1\right| \le |Y_{i,d} - 1|$$
-Hence, for any tolerance $\delta \in (0, 1)$, the event $\left\{\left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| &gt; \delta\right\}$ is contained in $\{|Y_{i,d} - 1| &gt; \delta\}$. Because $\mathbb{E}[Y_{i,d}] = 1$ holds identically, Chebyshev's inequality applies directly to $Y_{i,d}$:
-$$\mathbb{P}\!\left( \left| \frac{D_i}{\sqrt{d \bar{\mu}_d}} - 1 \right| &gt; \delta \right) \le \mathbb{P}\!\left( |Y_{i,d} - 1| &gt; \delta \right) \le \frac{\operatorname{Var}(Y_{i,d})}{\delta^2} \le \frac{36}{d \, \delta^2}$$
-Applying the union bound across all $n$ data points:
-$$\mathbb{P}\!\left( \max_{1 \le i \le n} \left| \frac{D_i}{\sqrt{d \bar{\mu}_d}} - 1 \right| &gt; \delta \right) \le \sum_{i=1}^n \mathbb{P}\!\left( \left| \frac{D_i}{\sqrt{d \bar{\mu}_d}} - 1 \right| &gt; \delta \right) \le \frac{36 n}{d \, \delta^2}$$
-Since $n$ and $\delta \in (0, 1)$ are fixed as $d \to \infty$, the right-hand side vanishes: $\lim_{d \to \infty} \frac{36n}{d\delta^2} = 0$.</p>
-<p>On the complementary high-probability event $\max_{1 \le i \le n} \left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| \le \delta$, every distance $D_i$ — and in particular both $D_{\min}$ and $D_{\max}$ — satisfies:
-$$0 &lt; (1 - \delta)\sqrt{d\bar{\mu}_d} \le D_{\min} \le D_{\max} \le (1 + \delta)\sqrt{d\bar{\mu}_d}$$
-Bounding numerator from above and denominator from below:
-$$\frac{D_{\max} - D_{\min}}{D_{\min}} \le \frac{(1 + \delta)\sqrt{d\bar{\mu}_d} - (1 - \delta)\sqrt{d\bar{\mu}_d}}{(1 - \delta)\sqrt{d\bar{\mu}_d}} = \frac{2\delta}{1 - \delta}$$
-Given any $\epsilon &gt; 0$, choosing $\delta = \frac{\epsilon}{2 + \epsilon} \in (0, 1)$ gives $\frac{2\delta}{1 - \delta} = \epsilon$, and therefore:
-$$\mathbb{P}\!\left(\frac{D_{\max} - D_{\min}}{D_{\min}} &gt; \epsilon\right) \le \mathbb{P}\!\left(\max_{1 \le i \le n} \left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| &gt; \delta\right) \le \frac{36 n}{d \, \delta^2} \xrightarrow{d \to \infty} 0$$
-Thus:
-$$\frac{D_{\max} - D_{\min}}{D_{\min}} \xrightarrow{p} 0 \quad \text{as } d \to \infty \quad \blacksquare$$</p>
-<hr/>
-<h4 id="Part-B:-Volume-of-a-$d$-Ball-in-an-$%5Cvarepsilon$-Shell">Part B: Volume of a $d$-Ball in an $\varepsilon$-Shell<a class="anchor-link" href="#Part-B:-Volume-of-a-$d$-Ball-in-an-$%5Cvarepsilon$-Shell">¶</a></h4><h5 id="Step-1:-Volume-formula-for-a-$d$-ball">Step 1: Volume formula for a $d$-ball<a class="anchor-link" href="#Step-1:-Volume-formula-for-a-$d$-ball">¶</a></h5><p>The volume (Lebesgue measure) of a ball of radius $R$ in $\mathbb{R}^d$ scales homogeneously as the $d$-th power of radius:
-$$V_d(R) = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)} R^d = C_d R^d$$</p>
-<h5 id="Step-2:-Volume-of-the-inner-concentric-ball">Step 2: Volume of the inner concentric ball<a class="anchor-link" href="#Step-2:-Volume-of-the-inner-concentric-ball">¶</a></h5><p>Consider the inner concentric ball of radius $R_{\mathrm{in}} = R(1 - \varepsilon)$ where $0 &lt; \varepsilon &lt; 1$:
-$$V_d\bigl(R(1 - \varepsilon)\bigr) = C_d \bigl(R(1 - \varepsilon)\bigr)^d = C_d R^d (1 - \varepsilon)^d = (1 - \varepsilon)^d V_d(R)$$</p>
-<h5 id="Step-3:-Volume-of-the-boundary-shell-and-ratio">Step 3: Volume of the boundary shell and ratio<a class="anchor-link" href="#Step-3:-Volume-of-the-boundary-shell-and-ratio">¶</a></h5><p>The $\varepsilon$-shell comprises the annular region between radius $R(1 - \varepsilon)$ and $R$:
-$$V_{\mathrm{shell}}(\varepsilon, R) = V_d(R) - V_d\bigl(R(1 - \varepsilon)\bigr) = C_d R^d \bigl( 1 - (1 - \varepsilon)^d \bigr)$$
-The fraction of the total ball volume contained in this boundary shell is:
-$$f_d(\varepsilon) = \frac{V_{\mathrm{shell}}(\varepsilon, R)}{V_d(R)} = \frac{C_d R^d \bigl( 1 - (1 - \varepsilon)^d \bigr)}{C_d R^d} = 1 - (1 - \varepsilon)^d$$</p>
-<h5 id="Step-4:-Asymptotic-limit">Step 4: Asymptotic limit<a class="anchor-link" href="#Step-4:-Asymptotic-limit">¶</a></h5><p>Because $0 &lt; \varepsilon &lt; 1$, the base satisfies $0 &lt; 1 - \varepsilon &lt; 1$.
-As $d \to \infty$, an exponential with a base strictly less than 1 decays geometrically to 0:
-$$\lim_{d \to \infty} (1 - \varepsilon)^d = 0$$
-Therefore:
-$$\lim_{d \to \infty} f_d(\varepsilon) = 1 - 0 = 1 \quad \blacksquare$$</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Numerical verification of shell volume concentration:</strong>
-Let $\varepsilon = 0.05$ (a shell representing merely the outer 5% of radius):<ul>
-<li>For $d = 2$: $1 - (0.95)^2 = 1 - 0.9025 \approx 9.75\%$</li>
-<li>For $d = 10$: $1 - (0.95)^{10} \approx 40.1\%$</li>
-<li>For $d = 100$: $1 - (0.95)^{100} \approx 99.41\%$</li>
-<li>For $d = 1000$: $1 - (0.95)^{1000} \approx 1 - 5.3 \times 10^{-23} \approx 100.00\%$
-Almost all the volume of a high-dimensional ball is packed tightly at its extreme boundary surface.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $q = (q_1, \dots, q_d) \in [0, 1]^d$ be a fixed query and $X^{(1)}, \dots, X^{(n)} \stackrel{\text{i.i.d.}}{\sim} \mathrm{Uniform}([0, 1]^d)$ for fixed $n \ge 2$. Let $D_i = \|X^{(i)} - q\|_2$, $D_{\min} = \min_i D_i$, and $D_{\max} = \max_i D_i$. Denote the volume of the Euclidean $d$-ball of radius $R &gt; 0$ by $V_d(R) = C_d R^d$ with $C_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)}$, and fix $\varepsilon \in (0, 1)$.</p>
+<h4 id="Part-A:-Distance-Concentration-($(D_%7B%5Cmax%7D---D_%7B%5Cmin%7D)/D_%7B%5Cmin%7D-%5Cxrightarrow%7Bp%7D-0$)">Part A: Distance Concentration ($(D_{\max} - D_{\min})/D_{\min} \xrightarrow{p} 0$)<a class="anchor-link" href="#Part-A:-Distance-Concentration-($(D_%7B%5Cmax%7D---D_%7B%5Cmin%7D)/D_%7B%5Cmin%7D-%5Cxrightarrow%7Bp%7D-0$)">¶</a></h4><ol>
+<li><p><strong>Coordinate moments.</strong> Define $Z_{ij} = (X^{(i)}_j - q_j)^2 \in [0, 1]$, which are independent across $j = 1, \dots, d$. Its mean is
+$$\mu_j = \mathbb{E}[Z_{ij}] = \int_0^1 (u - q_j)^2\,\mathrm{d}u = q_j^2 - q_j + \frac{1}{3} = \left(q_j - \frac{1}{2}\right)^2 + \frac{1}{12} \in \left[\frac{1}{12}, \frac{1}{3}\right].$$
+Hence $\bar{\mu}_d = \frac{1}{d}\sum_{j=1}^d \mu_j \in [\frac{1}{12}, \frac{1}{3}]$. Since $Z_{ij} \in [0, 1]$, Popoviciu's inequality gives $\sigma_j^2 = \operatorname{Var}(Z_{ij}) \le \frac{1}{4}$, so $\bar{\sigma}_d^2 = \frac{1}{d}\sum_{j=1}^d \sigma_j^2 \le \frac{1}{4}$.</p>
 </li>
-<li><strong>Dimension $d=1$ check:</strong><ul>
-<li>Shell fraction: $1 - (1 - \varepsilon)^1 = \varepsilon$, which matches the linear fraction of an interval $[-R, R]$.</li>
-<li>Distance gap for $d=1$: $D_i$ does not concentrate; $D_{\max} - D_{\min}$ and $D_{\min}$ are both $\Theta(1)$, so the relative contrast does not vanish. Concentration is strictly a high-dimensional phenomenon ($d \to \infty$).</li>
-</ul>
+<li><p><strong>Normalized squared distance.</strong> Let $S_{i,d} = D_i^2 = \sum_{j=1}^d Z_{ij}$ and $Y_{i,d} = \frac{S_{i,d}}{d\bar{\mu}_d} \ge 0$. By independence across coordinates:
+$$\mathbb{E}[Y_{i,d}] = 1, \qquad \operatorname{Var}(Y_{i,d}) = \frac{d\bar{\sigma}_d^2}{d^2\bar{\mu}_d^2} = \frac{\bar{\sigma}_d^2}{d\bar{\mu}_d^2} \le \frac{1/4}{d\,(1/144)} = \frac{36}{d}.$$</p>
+</li>
+<li><p><strong>Uniform concentration and relative gap.</strong> Because $\mathbb{E}[\sqrt{Y_{i,d}}] &lt; 1$ by strict Jensen's inequality, we do not apply Chebyshev directly to $\sqrt{Y_{i,d}}$ around $1$; instead, using the elementary inequality $|\sqrt{y} - 1| = \frac{|y - 1|}{\sqrt{y} + 1} \le |y - 1|$ ($y \ge 0$), we obtain $\left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| \le |Y_{i,d} - 1|$. Applying Chebyshev's inequality to $Y_{i,d}$ (whose mean is identically $1$) and a union bound over all $n$ points gives, for any $\delta \in (0, 1)$:
+$$\mathbb{P}\!\left(\max_{1 \le i \le n} \left|\frac{D_i}{\sqrt{d\bar{\mu}_d}} - 1\right| &gt; \delta\right) \le \sum_{i=1}^n \mathbb{P}\!\left(|Y_{i,d} - 1| &gt; \delta\right) \le \frac{36 n}{d\,\delta^2} \xrightarrow{d \to \infty} 0.$$
+On the complementary high-probability event, $(1 - \delta)\sqrt{d\bar{\mu}_d} \le D_{\min} \le D_{\max} \le (1 + \delta)\sqrt{d\bar{\mu}_d}$, so
+$$\frac{D_{\max} - D_{\min}}{D_{\min}} \le \frac{(1 + \delta) - (1 - \delta)}{1 - \delta} = \frac{2\delta}{1 - \delta}.$$
+For any $\epsilon &gt; 0$, choosing $\delta = \frac{\epsilon}{2 + \epsilon} \in (0, 1)$ yields $\mathbb{P}\!\left(\frac{D_{\max} - D_{\min}}{D_{\min}} &gt; \epsilon\right) \le \frac{36n}{d\delta^2} \to 0$, proving $(D_{\max} - D_{\min})/D_{\min} \xrightarrow{p} 0$ (Beyer et al., 1999). $\blacksquare$</p>
 </li>
 </ol>
-<hr/>
-<h3 id="Consequences-for-Nearest-Neighbour-Search">Consequences for Nearest-Neighbour Search<a class="anchor-link" href="#Consequences-for-Nearest-Neighbour-Search">¶</a></h3><ol>
-<li><strong>Loss of Contrast / Meaningless Proximity:</strong>
-Because $\frac{D_{\max} - D_{\min}}{D_{\min}} \to 0$, all pairwise distances converge to nearly the same value ($\approx \sqrt{d\bar{\mu}_d}$). The discrimination between a "true" nearest neighbour and a random distant point diminishes to noise. Minor measurement errors or uninformative noise dimensions overwhelm meaningful categorical differences.</li>
-<li><strong>The "Empty Space" Phenomenon:</strong>
-Because the volume of a ball concentrates entirely in a paper-thin shell at its perimeter, the interior of the high-dimensional space is practically empty. A query point sits in an isolated void, surrounded by candidates situated in an equidistant spherical shell.</li>
-<li><strong>Catastrophic Degradation of Spatial Indexing:</strong>
-Geometric data structures designed for fast nearest-neighbour queries (such as $k$-d trees, VP-trees, and Ball-trees) partition space using bounding boxes or bounding hyperspheres. In high dimensions, every bounding sphere overlaps almost entirely with the query search radius. Branch pruning fails, forcing the algorithm to backtrack through virtually every leaf node, causing $O(\log n)$ tree searches to degrade to $O(d \cdot n)$ brute-force linear scans.</li>
-<li><strong>Algorithmic Remedy:</strong>
-This phenomenon explains why raw Euclidean distance in ambient high dimensions is brittle for unstructured data (images, text embeddings, audio), directly motivating:<ul>
-<li><strong>Dimensionality reduction</strong> (PCA, SVD, autoencoders, UMAP) to project data onto low-dimensional intrinsic manifolds where distances retain contrast.</li>
-<li><strong>Cosine similarity / angular distances</strong> on normalized embeddings (referencing Problem 1).</li>
-<li><strong>Approximate Nearest Neighbour (ANN)</strong> indexing methods (e.g., HNSW, ScaNN, FAISS) that bypass metric bounding hierarchies in favor of graph traversals and vector quantization.</li>
+<h4 id="Part-B:-Volume-of-a-$d$-Ball-in-an-$%5Cvarepsilon$-Shell">Part B: Volume of a $d$-Ball in an $\varepsilon$-Shell<a class="anchor-link" href="#Part-B:-Volume-of-a-$d$-Ball-in-an-$%5Cvarepsilon$-Shell">¶</a></h4><p>The inner concentric ball of radius $R(1 - \varepsilon)$ has volume $V_d\bigl(R(1 - \varepsilon)\bigr) = C_d R^d (1 - \varepsilon)^d$. Thus the fraction of volume inside the outer shell of relative thickness $\varepsilon \in (0, 1)$ is:
+$$f_d(\varepsilon) = \frac{V_d(R) - V_d\bigl(R(1 - \varepsilon)\bigr)}{V_d(R)} = \frac{C_d R^d\bigl(1 - (1 - \varepsilon)^d\bigr)}{C_d R^d} = 1 - (1 - \varepsilon)^d.$$
+Since $0 &lt; 1 - \varepsilon &lt; 1$, $(1 - \varepsilon)^d \to 0$ geometrically as $d \to \infty$, so $\lim_{d \to \infty} f_d(\varepsilon) = 1$. <em>(Check: for $\varepsilon = 0.05$, $f_2 \approx 9.8\%$, $f_{10} \approx 40.1\%$, $f_{100} \approx 99.4\%$; at $d = 1$, $f_1(\varepsilon) = \varepsilon$.)</em> $\blacksquare$</p>
+<h4 id="Consequences-for-Nearest-Neighbour-Search">Consequences for Nearest-Neighbour Search<a class="anchor-link" href="#Consequences-for-Nearest-Neighbour-Search">¶</a></h4><ul>
+<li><strong>Loss of distance contrast:</strong> All candidates lie at nearly identical distance $\approx \sqrt{d\bar{\mu}_d}$ from the query, so noise coordinates overwhelm true proximity.</li>
+<li><strong>Empty interior:</strong> Because volume concentrates in an outer boundary shell, any ball containing a fixed fraction of data must span almost the entire domain, breaking local averaging ($k$-NN).</li>
+<li><strong>Breakdown of spatial trees:</strong> In high dimensions, bounding boxes/spheres in $k$-d, VP-, and Ball-trees overlap almost every query radius, causing pruning to fail and $O(\log n)$ lookups to degrade to $O(dn)$ linear scans. This motivates dimensionality reduction (exploiting low intrinsic dimension), normalized cosine geometry, and ANN indexes (HNSW, IVF, LSH).</li>
 </ul>
-</li>
-</ol>
 </div>
 </div>
 </div>
@@ -8121,125 +7922,33 @@ This phenomenon explains why raw Euclidean distance in ambient high dimensions i
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Problem-4-%5BTheory%5D-(PCA-three-ways)">Problem 4 [Theory] (PCA three ways)<a class="anchor-link" href="#Problem-4-%5BTheory%5D-(PCA-three-ways)">¶</a></h3><p><strong>Task:</strong>
-Let $X \in \mathbb{R}^{n \times p}$ be column-centred with SVD $X = U\Sigma V^\top$. Prove that the direction $w$ (with $\|w\| = 1$) maximising the sample variance $\mathrm{Var}(Xw)$ is the top right singular vector $v_1$, and that this coincides with the leading eigenvector of the covariance $\frac{1}{n} X^\top X$. Show further that the rank-$k$ PCA projection minimises the reconstruction error $\sum_{i} \|x_i - \hat{x}_i\|_2^2$.</p>
+<h3 id="Problem-4-%5BTheory%5D-(PCA-three-ways)">Problem 4 [Theory] (PCA three ways)<a class="anchor-link" href="#Problem-4-%5BTheory%5D-(PCA-three-ways)">¶</a></h3><p><strong>Task:</strong> Let $X \in \mathbb{R}^{n \times p}$ be column-centred with SVD $X = U\Sigma V^\top$. Prove that the unit vector $w$ maximising $\operatorname{Var}(Xw)$ is the top right singular vector $v_1$, that this coincides with the leading eigenvector of $C = \frac{1}{n}X^\top X$, and that the rank-$k$ PCA projection minimises $\sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2$.</p>
 <hr/>
-<h3 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h3><ol>
-<li><strong>Data Matrix:</strong> Let $X \in \mathbb{R}^{n \times p}$ denote the dataset of $n$ observations across $p$ features, where each row $x_i^\top \in \mathbb{R}^{1 \times p}$ is a data point.</li>
-<li><strong>Column-Centred Condition:</strong> The feature means are zero:
-$$\frac{1}{n} \mathbf{1}_n^\top X = \mathbf{0}_p^\top \iff \sum_{i=1}^n x_i = \mathbf{0}_p$$</li>
-<li><strong>Sample Covariance Matrix:</strong> The $p \times p$ sample covariance matrix of the column-centred data is:
-$$C = \frac{1}{n} X^\top X$$
-which is symmetric and positive semi-definite ($C = C^\top \succeq 0$).</li>
-<li><strong>Full Singular Value Decomposition (SVD):</strong>
-$$X = U \Sigma V^\top$$
-where:<ul>
-<li>$U = [u_1, u_2, \dots, u_n] \in \mathbb{R}^{n \times n}$ is an orthogonal matrix ($U^\top U = U U^\top = I_n$), whose columns are the left singular vectors.</li>
-<li>$\Sigma \in \mathbb{R}^{n \times p}$ is a rectangular diagonal matrix with non-negative singular values ordered non-increasingly on its main diagonal: $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r \ge 0$, where $r = \min(n, p)$, and zeros elsewhere. For convenience, define $\sigma_j = 0$ for $r &lt; j \le p$.</li>
-<li>$V = [v_1, v_2, \dots, v_p] \in \mathbb{R}^{p \times p}$ is an orthogonal matrix ($V^\top V = V V^\top = I_p$), whose columns $v_j$ are the right singular vectors.</li>
-</ul>
+<h4 id="Assumptions-&amp;-Notation">Assumptions &amp; Notation<a class="anchor-link" href="#Assumptions-&amp;-Notation">¶</a></h4><p>Let $X \in \mathbb{R}^{n \times p}$ have row observations $x_i^\top \in \mathbb{R}^{1 \times p}$ with zero column mean ($\frac{1}{n}\mathbf{1}_n^\top X = \mathbf{0}_p^\top$) and sample covariance $C = \frac{1}{n} X^\top X = C^\top \succeq 0$. Write the full SVD $X = U\Sigma V^\top$, where $U \in \mathbb{R}^{n \times n}$ and $V = [v_1, \dots, v_p] \in \mathbb{R}^{p \times p}$ are orthogonal ($U^\top U = I_n$, $V^\top V = V V^\top = I_p$), and $\Sigma \in \mathbb{R}^{n \times p}$ is rectangular diagonal with singular values $\sigma_1 \ge \dots \ge \sigma_r \ge 0$ ($r = \min(n, p)$; set $\sigma_j = 0$ for $j &gt; r$).</p>
+<h4 id="Derivation">Derivation<a class="anchor-link" href="#Derivation">¶</a></h4><ol>
+<li><p><strong>Right singular vectors = covariance eigenvectors.</strong> Substituting $X = U\Sigma V^\top$ into $C$ and using $U^\top U = I_n$:
+$$C = \frac{1}{n} X^\top X = \frac{1}{n} V\Sigma^\top U^\top U\Sigma V^\top = V\left(\frac{1}{n}\Sigma^\top\Sigma\right)V^\top = V\Lambda V^\top,$$
+where $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_p)$ with $\lambda_j = \sigma_j^2 / n$ and $\lambda_1 \ge \dots \ge \lambda_p \ge 0$. Multiplying on the right by $v_j$ gives $C v_j = \lambda_j v_j$, so every right singular vector $v_j$ is an eigenvector of $C$ with eigenvalue $\lambda_j = \sigma_j^2 / n$; in particular, $v_1$ is the leading eigenvector.</p>
 </li>
-<li><strong>Rank-$k$ Projection Matrix:</strong> For $1 \le k \le p$, let $W_k \in \mathbb{R}^{p \times k}$ have orthonormal columns ($W_k^\top W_k = I_k$). The orthogonal projection of point $x_i$ onto the $k$-dimensional subspace spanned by the columns of $W_k$ is $\hat{x}_i = W_k W_k^\top x_i$. In matrix form, $\hat{X} = X W_k W_k^\top$.</li>
+<li><p><strong>Maximum-variance direction = $v_1$.</strong> For any unit vector $w \in \mathbb{R}^p$ ($\|w\|_2 = 1$), the projected coordinates $z = Xw$ have zero mean ($\frac{1}{n}\mathbf{1}_n^\top Xw = 0$), so
+$$\operatorname{Var}(Xw) = \frac{1}{n}\|Xw\|_2^2 = w^\top\!\left(\frac{1}{n}X^\top X\right)\!w = w^\top C w.$$
+Expand $w = V\alpha$ in the orthonormal eigenbasis ($\alpha = V^\top w$, so $\sum_{j=1}^p \alpha_j^2 = \|w\|_2^2 = 1$):
+$$\operatorname{Var}(Xw) = \alpha^\top \Lambda \alpha = \sum_{j=1}^p \lambda_j \alpha_j^2 \le \lambda_1 \sum_{j=1}^p \alpha_j^2 = \lambda_1 = \frac{\sigma_1^2}{n}.$$
+Equality is attained at $w^* = \pm v_1$ ($\alpha_1 = \pm 1$, $\alpha_{j \ge 2} = 0$), and is unique up to sign whenever $\lambda_1 &gt; \lambda_2$. <em>(Equivalently, $\nabla_w[w^\top C w - \lambda(w^\top w - 1)] = 0 \implies Cw = \lambda w$ with objective $\lambda$, maximized by $\lambda_1$.)</em></p>
+</li>
+<li><p><strong>Minimum rank-$k$ reconstruction error = top-$k$ PCA projection.</strong> Let $W_k \in \mathbb{R}^{p \times k}$ have orthonormal columns ($W_k^\top W_k = I_k$), giving orthogonal projection $\hat{X} = X W_k W_k^\top$. Expanding the squared Frobenius error using cyclic invariance of trace and $W_k^\top W_k = I_k$:
+$$\begin{aligned}
+\mathcal{E}(W_k) &amp;= \sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2 = \|X - X W_k W_k^\top\|_F^2 \\
+&amp;= \operatorname{Tr}\bigl(X^\top X - 2 X^\top X W_k W_k^\top + W_k W_k^\top X^\top X W_k W_k^\top\bigr) \\
+&amp;= \operatorname{Tr}(X^\top X) - \operatorname{Tr}(W_k^\top X^\top X W_k).
+\end{aligned}$$
+Since $\operatorname{Tr}(X^\top X) = \sum_{j=1}^p \sigma_j^2$ is constant, minimizing $\mathcal{E}(W_k)$ is equivalent to maximizing $\operatorname{Tr}(W_k^\top X^\top X W_k)$. Set $M = V^\top W_k \in \mathbb{R}^{p \times k}$ ($M^\top M = I_k$) and $q_j = \sum_{l=1}^k M_{jl}^2$. Completing $M$ to a $p \times p$ orthogonal matrix shows $0 \le q_j \le 1$ and $\sum_{j=1}^p q_j = \operatorname{Tr}(M^\top M) = k$. Substituting $X^\top X = V(\Sigma^\top\Sigma)V^\top$:
+$$\operatorname{Tr}(W_k^\top X^\top X W_k) = \sum_{j=1}^p \sigma_j^2 q_j,$$
+$$\sum_{j=1}^k \sigma_j^2 - \sum_{j=1}^p \sigma_j^2 q_j = \sum_{j=1}^k \sigma_j^2(1 - q_j) - \sum_{j=k+1}^p \sigma_j^2 q_j \ge \sigma_k^2 \sum_{j=1}^k (1 - q_j) - \sigma_k^2 \sum_{j=k+1}^p q_j = \sigma_k^2\left(k - \sum_{j=1}^p q_j\right) = 0.$$
+Hence $\operatorname{Tr}(W_k^\top X^\top X W_k) \le \sum_{j=1}^k \sigma_j^2$, attained by $W_k = V_k = [v_1, \dots, v_k]$ (unique subspace when $\sigma_k &gt; \sigma_{k+1}$), giving minimum error $\mathcal{E}(V_k) = \sum_{j=k+1}^p \sigma_j^2$ (Eckart–Young–Mirsky). $\blacksquare$</p>
+</li>
 </ol>
-<hr/>
-<h3 id="Formal-Proposition">Formal Proposition<a class="anchor-link" href="#Formal-Proposition">¶</a></h3><ol>
-<li><strong>Proposition 4.1 (Maximum Variance Direction):</strong>
-The unit vector $w^* \in \mathbb{R}^p$ ($\|w^*\|_2 = 1$) that maximizes the sample variance $\operatorname{Var}(Xw)$ is the top right singular vector $v_1$ (unique up to sign $\pm v_1$ when $\sigma_1 &gt; \sigma_2$):
-$$w^* = \arg\max_{\|w\|_2 = 1} \operatorname{Var}(Xw) = \pm v_1$$
-with maximal variance $\operatorname{Var}(X v_1) = \frac{\sigma_1^2}{n}$.</li>
-<li><strong>Proposition 4.2 (Equivalence to Covariance Eigenvector):</strong>
-The top right singular vector $v_1$ is the leading eigenvector of the sample covariance matrix $C = \frac{1}{n} X^\top X$, corresponding to its maximal eigenvalue $\lambda_1 = \frac{\sigma_1^2}{n}$.</li>
-<li><strong>Proposition 4.3 (Minimum Reconstruction Error / Best Low-Rank Projection):</strong>
-The rank-$k$ linear orthogonal projection that minimizes the total squared Euclidean reconstruction error:
-$$\mathcal{E}(W_k) = \sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2 = \|X - X W_k W_k^\top\|_F^2$$
-subject to $W_k^\top W_k = I_k$, is achieved when the columns of $W_k$ span the subspace of the first $k$ right singular vectors $V_k = [v_1, \dots, v_k]$ (unique subspace when $\sigma_k &gt; \sigma_{k+1}$). The minimum reconstruction error is:
-$$\min_{W_k^\top W_k = I_k} \mathcal{E}(W_k) = \sum_{j=k+1}^p \sigma_j^2$$</li>
-</ol>
-<hr/>
-<h3 id="Step-by-Step-Derivation">Step-by-Step Derivation<a class="anchor-link" href="#Step-by-Step-Derivation">¶</a></h3><h4 id="Step-1:-Formulation-of-Sample-Variance">Step 1: Formulation of Sample Variance<a class="anchor-link" href="#Step-1:-Formulation-of-Sample-Variance">¶</a></h4><p>Let $w \in \mathbb{R}^p$ be a direction with $\|w\|_2 = 1$. The projected coordinate of sample $x_i$ is $z_i = x_i^\top w$, and the vector of all projected coordinates is $z = Xw \in \mathbb{R}^n$.
-Because $X$ is column-centred, the sample mean of $z$ is zero:
-$$\bar{z} = \frac{1}{n} \sum_{i=1}^n z_i = \frac{1}{n} \mathbf{1}_n^\top (Xw) = \left(\frac{1}{n}\mathbf{1}_n^\top X\right) w = \mathbf{0}^\top w = 0$$
-Therefore, the sample variance of $Xw$ is:
-$$\operatorname{Var}(Xw) = \frac{1}{n} \sum_{i=1}^n (z_i - \bar{z})^2 = \frac{1}{n} \|Xw\|_2^2 = \frac{1}{n} (Xw)^\top (Xw) = w^\top \left(\frac{1}{n} X^\top X\right) w = w^\top C w$$</p>
-<h4 id="Step-2:-Spectral-Decomposition-of-the-Covariance-via-SVD">Step 2: Spectral Decomposition of the Covariance via SVD<a class="anchor-link" href="#Step-2:-Spectral-Decomposition-of-the-Covariance-via-SVD">¶</a></h4><p>Substitute the full SVD $X = U \Sigma V^\top$ into the covariance matrix $C$:
-$$C = \frac{1}{n} X^\top X = \frac{1}{n} (U \Sigma V^\top)^\top (U \Sigma V^\top) = \frac{1}{n} V \Sigma^\top U^\top U \Sigma V^\top$$
-Since $U \in \mathbb{R}^{n \times n}$ is orthogonal ($U^\top U = I_n$):
-$$C = V \left(\frac{1}{n} \Sigma^\top \Sigma\right) V^\top$$
-The matrix $\Sigma^\top \Sigma$ is a $p \times p$ diagonal matrix with diagonal entries $\sigma_1^2, \sigma_2^2, \dots, \sigma_p^2$ (with $\sigma_j = 0$ for $j &gt; r = \min(n, p)$).
-Define the eigenvalues:
-$$\lambda_j = \frac{\sigma_j^2}{n} \quad \text{for } j \in \{1, \dots, p\}$$
-Since $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_p \ge 0$, the eigenvalues are ordered non-increasingly:
-$$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p \ge 0$$
-Thus, the spectral decomposition of $C$ is:
-$$C = V \Lambda V^\top = \sum_{j=1}^p \lambda_j v_j v_j^\top, \qquad \Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_p)$$
-Multiplying by any column $v_j$ (using orthonormality $v_l^\top v_j = \delta_{lj}$):
-$$C v_j = \left(\sum_{l=1}^p \lambda_l v_l v_l^\top\right) v_j = \lambda_j v_j = \left(\frac{\sigma_j^2}{n}\right) v_j$$
-This proves that the right singular vectors $v_j$ of $X$ are precisely the eigenvectors of the covariance matrix $C$, with corresponding eigenvalues $\lambda_j = \frac{\sigma_j^2}{n}$. In particular, the top right singular vector $v_1$ is the leading eigenvector of $C$.</p>
-<h4 id="Step-3:-Maximization-of-Sample-Variance-(Rayleigh-Quotient)">Step 3: Maximization of Sample Variance (Rayleigh Quotient)<a class="anchor-link" href="#Step-3:-Maximization-of-Sample-Variance-(Rayleigh-Quotient)">¶</a></h4><p>We seek to solve:
-$$\max_{w \in \mathbb{R}^p} w^\top C w \quad \text{subject to } w^\top w = 1$$
-Since the eigenvectors $\{v_1, \dots, v_p\}$ form an orthonormal basis of $\mathbb{R}^p$, any unit vector $w$ can be uniquely written as:
-$$w = \sum_{j=1}^p \alpha_j v_j = V \alpha, \quad \text{with } \alpha = V^\top w \in \mathbb{R}^p$$
-The unit norm constraint becomes:
-$$\|w\|_2^2 = w^\top w = \alpha^\top V^\top V \alpha = \alpha^\top I_p \alpha = \sum_{j=1}^p \alpha_j^2 = 1$$
-Substitute $w = V\alpha$ into the variance quadratic form:
-$$w^\top C w = \alpha^\top V^\top (V \Lambda V^\top) V \alpha = \alpha^\top \Lambda \alpha = \sum_{j=1}^p \lambda_j \alpha_j^2$$
-Because $\lambda_1 \ge \lambda_j$ for all $j \in \{1, \dots, p\}$:
-$$\sum_{j=1}^p \lambda_j \alpha_j^2 \le \sum_{j=1}^p \lambda_1 \alpha_j^2 = \lambda_1 \sum_{j=1}^p \alpha_j^2 = \lambda_1$$
-Equality holds if and only if:
-$$\sum_{j=1}^p (\lambda_1 - \lambda_j) \alpha_j^2 = 0 \iff \alpha_j = 0 \quad \text{for all } j \text{ such that } \lambda_j &lt; \lambda_1$$
-Assuming $\lambda_1 &gt; \lambda_2$ (a unique leading eigenvalue), this requires $\alpha_1^2 = 1$ and $\alpha_j = 0$ for all $j \ge 2$, which gives:
-$$w^* = \pm v_1$$
-The maximal variance achieved is:
-$$\operatorname{Var}(X w^*) = \lambda_1 = \frac{\sigma_1^2}{n}$$</p>
-<p><em>(Lagrangian formulation check)</em>: Define $\mathcal{L}(w, \lambda) = w^\top C w - \lambda(w^\top w - 1)$. Setting the gradient with respect to $w$ to zero:
-$$\nabla_w \mathcal{L} = 2 C w - 2\lambda w = \mathbf{0} \implies C w = \lambda w$$
-Thus stationary points must be eigenvectors of $C$, with objective value $w^\top C w = \lambda w^\top w = \lambda$, which is globally maximized by selecting the maximal eigenvalue $\lambda_1$ with eigenvector $v_1$.</p>
-<h4 id="Step-4:-Minimization-of-Reconstruction-Error">Step 4: Minimization of Reconstruction Error<a class="anchor-link" href="#Step-4:-Minimization-of-Reconstruction-Error">¶</a></h4><p>Let $W_k = [w_1, \dots, w_k] \in \mathbb{R}^{p \times k}$ have orthonormal columns ($W_k^\top W_k = I_k$).
-The orthogonal projection of $x_i$ onto the column space of $W_k$ is $\hat{x}_i = W_k W_k^\top x_i$. In matrix form:
-$$\hat{X} = X W_k W_k^\top$$
-The total squared reconstruction error is the squared Frobenius norm of the residual matrix:
-$$\mathcal{E}(W_k) = \sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2 = \|X - \hat{X}\|_F^2 = \operatorname{Tr}\Bigl( (X - X W_k W_k^\top)^\top (X - X W_k W_k^\top) \Bigr)$$
-Expanding the product inside the trace:
-$$\mathcal{E}(W_k) = \operatorname{Tr}\Bigl( X^\top X - X^\top X W_k W_k^\top - W_k W_k^\top X^\top X + W_k W_k^\top X^\top X W_k W_k^\top \Bigr)$$
-Using the linearity of trace and its invariance under cyclic permutations ($\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$):</p>
-<ol>
-<li>$\operatorname{Tr}(W_k W_k^\top X^\top X) = \operatorname{Tr}(W_k^\top X^\top X W_k)$</li>
-<li>$\operatorname{Tr}(X^\top X W_k W_k^\top) = \operatorname{Tr}(W_k^\top X^\top X W_k)$</li>
-<li>$\operatorname{Tr}(W_k W_k^\top X^\top X W_k W_k^\top) = \operatorname{Tr}\Bigl( (W_k^\top X^\top X W_k) (W_k^\top W_k) \Bigr) = \operatorname{Tr}(W_k^\top X^\top X W_k)$ since $W_k^\top W_k = I_k$.</li>
-</ol>
-<p>Substitute these back into the error expression:
-$$\mathcal{E}(W_k) = \operatorname{Tr}(X^\top X) - 2\operatorname{Tr}(W_k^\top X^\top X W_k) + \operatorname{Tr}(W_k^\top X^\top X W_k) = \operatorname{Tr}(X^\top X) - \operatorname{Tr}(W_k^\top X^\top X W_k)$$
-Since $\operatorname{Tr}(X^\top X) = \operatorname{Tr}(V \Sigma^\top \Sigma V^\top) = \operatorname{Tr}(\Sigma^\top \Sigma) = \sum_{j=1}^p \sigma_j^2$ is constant with respect to $W_k$, minimizing $\mathcal{E}(W_k)$ over $W_k^\top W_k = I_k$ is equivalent to maximizing $\operatorname{Tr}(W_k^\top X^\top X W_k)$.</p>
-<p>To prove the upper bound explicitly without appealing to an external theorem, define the rotated matrix $M = V^\top W_k \in \mathbb{R}^{p \times k}$. Because $V$ is orthogonal and $W_k^\top W_k = I_k$:
-$$M^\top M = W_k^\top V V^\top W_k = W_k^\top W_k = I_k$$
-Let $q_j = \sum_{l=1}^k M_{jl}^2 = \|e_j^\top M\|_2^2$ denote the squared norm of the $j$-th row of $M$. Since $M$ has orthonormal columns, it can be completed to a $p \times p$ orthogonal matrix $\tilde{M} = [M, M_\perp]$ whose rows all have unit Euclidean norm; hence every partial row norm satisfies $0 \le q_j \le 1$, and:
-$$\sum_{j=1}^p q_j = \|M\|_F^2 = \operatorname{Tr}(M^\top M) = \operatorname{Tr}(I_k) = k$$
-Now rewrite the trace objective using $X^\top X = V (\Sigma^\top \Sigma) V^\top$:
-$$\operatorname{Tr}(W_k^\top X^\top X W_k) = \operatorname{Tr}\bigl(M^\top (\Sigma^\top \Sigma) M\bigr) = \sum_{j=1}^p \sigma_j^2 \sum_{l=1}^k M_{jl}^2 = \sum_{j=1}^p \sigma_j^2 q_j$$
-Compare this with $\sum_{j=1}^k \sigma_j^2$:
-$$\sum_{j=1}^k \sigma_j^2 - \sum_{j=1}^p \sigma_j^2 q_j = \sum_{j=1}^k \sigma_j^2 (1 - q_j) - \sum_{j=k+1}^p \sigma_j^2 q_j$$
-Since $1 - q_j \ge 0$ and $\sigma_j^2 \ge \sigma_k^2$ for all $j \le k$, while $q_j \ge 0$ and $\sigma_j^2 \le \sigma_k^2$ for all $j &gt; k$:
-$$\sum_{j=1}^k \sigma_j^2 (1 - q_j) - \sum_{j=k+1}^p \sigma_j^2 q_j \ge \sigma_k^2 \sum_{j=1}^k (1 - q_j) - \sigma_k^2 \sum_{j=k+1}^p q_j = \sigma_k^2 \left(k - \sum_{j=1}^p q_j\right) = \sigma_k^2(k - k) = 0$$
-Hence:
-$$\operatorname{Tr}(W_k^\top X^\top X W_k) \le \sum_{j=1}^k \sigma_j^2$$
-Equality is attained by choosing $W_k = V_k = [v_1, \dots, v_k]$ (for which $q_1 = \dots = q_k = 1$ and $q_{k+1} = \dots = q_p = 0$), or any orthonormal basis $W_k = V_k Q$ ($Q \in O(k)$) of the same $k$-dimensional subspace; when $\sigma_k &gt; \sigma_{k+1}$, this optimal subspace is unique. Therefore:
-$$\min_{W_k^\top W_k = I_k} \mathcal{E}(W_k) = \operatorname{Tr}(X^\top X) - \sum_{j=1}^k \sigma_j^2 = \sum_{j=1}^p \sigma_j^2 - \sum_{j=1}^k \sigma_j^2 = \sum_{j=k+1}^p \sigma_j^2$$
-This matches the Eckart–Young–Mirsky theorem, proving that the rank-$k$ PCA projection $\hat{X}_k = X V_k V_k^\top = U_k \Sigma_k V_k^\top$ minimizes the squared reconstruction error $\sum_{i=1}^n \|x_i - \hat{x}_i\|_2^2$. $\blacksquare$</p>
-<hr/>
-<h3 id="Sanity-Checks-&amp;-Edge-Cases">Sanity Checks &amp; Edge Cases<a class="anchor-link" href="#Sanity-Checks-&amp;-Edge-Cases">¶</a></h3><ol>
-<li><strong>Full rank reconstruction ($k = p$):</strong>
-When $k = p$, $V_p V_p^\top = I_p$.
-$$\mathcal{E}(V_p) = \sum_{j=p+1}^p \sigma_j^2 = 0 \implies \hat{X} = X$$
-Zero error, perfect reconstruction.</li>
-<li><strong>Zero rank reconstruction ($k = 0$):</strong>
-When $k = 0$, $\hat{X} = \mathbf{0}$.
-$$\mathcal{E}(\mathbf{0}) = \sum_{j=1}^p \sigma_j^2 = \|X\|_F^2 = \operatorname{Tr}(X^\top X)$$
-The reconstruction error equals the total squared variance of the dataset.</li>
-<li><strong>Pythagorean decomposition of total variance:</strong>
-Because the projection is orthogonal ($P_k = V_k V_k^\top$ satisfies $P_k^2 = P_k = P_k^\top$):
-$$\|X\|_F^2 = \|X P_k\|_F^2 + \|X (I - P_k)\|_F^2 = \sum_{j=1}^k \sigma_j^2 + \sum_{j=k+1}^p \sigma_j^2$$
-The explained variance plus the unexplained reconstruction error equals the total variance.</li>
-</ol>
+<p><em>Edge checks:</em> $k = 0 \implies \mathcal{E} = \|X\|_F^2$; $k = p \implies V_p V_p^\top = I_p \implies \mathcal{E} = 0$; Pythagorean split $\|X\|_F^2 = \|X V_k V_k^\top\|_F^2 + \|X(I - V_k V_k^\top)\|_F^2$.</p>
 </div>
 </div>
 </div>
