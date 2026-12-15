@@ -8109,16 +8109,67 @@ $$</p>
 =\frac{(1-\beta_2)g_1^2}{1-\beta_2}
 =g_1^2
 $$</p>
-<p>More generally, assuming a constant expected gradient $\mathbb{E}[g_t]=G$:</p>
+<p><strong>Derivation of the bias-correction factor:</strong></p>
+<p>Assume that the expected gradient is constant, i.e.:</p>
 <p>$$
-\mathbb{E}[m_t]=(1-\beta_1^t)G
+\mathbb{E}[g_t]=G
 $$</p>
-<p>Therefore:</p>
+<p>Expanding the recursive formula for $m_t$ and using $m_0=0$:</p>
+<p>$$
+m_t=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{t-i}g_i
+$$</p>
+<p>Taking the expected value and using its linearity:</p>
+<p>$$
+\mathbb{E}[m_t]
+=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\mathbb{E}[g_i]
+$$</p>
+<p>Since $\mathbb{E}[g_i]=G$, we obtain:</p>
+<p>$$
+\mathbb{E}[m_t]
+=(1-\beta_1)G\sum_{i=1}^{t}\beta_1^{t-i}
+$$</p>
+<p>Using the geometric series formula:</p>
+<p>$$
+\sum_{i=1}^{t}\beta_1^{t-i}
+=\sum_{k=0}^{t-1}\beta_1^k
+=\frac{1-\beta_1^t}{1-\beta_1}
+$$</p>
+<p>Substituting this result:</p>
+<p>$$
+\mathbb{E}[m_t]
+=(1-\beta_1)G\frac{1-\beta_1^t}{1-\beta_1}
+=(1-\beta_1^t)G
+$$</p>
+<p>Therefore, $m_t$ is biased toward zero due to the
+factor $1-\beta_1^t$.</p>
+<p>To remove this bias, we define:</p>
+<p>$$
+\hat{m}_t=\frac{m_t}{1-\beta_1^t}
+$$</p>
+<p>Taking the expected value:</p>
 <p>$$
 \mathbb{E}[\hat{m}_t]
-=\frac{\mathbb{E}[m_t]}{1-\beta_1^t}=G
+=\frac{\mathbb{E}[m_t]}{1-\beta_1^t}
+=\frac{(1-\beta_1^t)G}{1-\beta_1^t}
+=G
 $$</p>
-<p>The same reasoning applies to the second moment estimate.</p>
+<p>Thus, $\hat{m}_t$ is an unbiased estimator of the first
+moment under the assumption of a constant expected gradient.</p>
+<p>The same reasoning applies to the second moment.
+Assuming $\mathbb{E}[g_t^2]=H$, we obtain:</p>
+<p>$$
+\mathbb{E}[s_t]=(1-\beta_2^t)H
+$$</p>
+<p>Hence, the bias-corrected second moment is:</p>
+<p>$$
+\hat{v}_t=\frac{s_t}{1-\beta_2^t}
+$$</p>
+<p>and:</p>
+<p>$$
+\mathbb{E}[\hat{v}_t]
+=\frac{(1-\beta_2^t)H}{1-\beta_2^t}
+=H
+$$</p>
 <p>The factors $1-\beta_1^t$ and $1-\beta_2^t$ correct the initialization bias. As $t$ increases:</p>
 <p>$$
 \beta_1^t\to0,\qquad\beta_2^t\to0
