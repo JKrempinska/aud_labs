@@ -7917,6 +7917,31 @@ cross-correlation does not. Therefore,</p>
 I\star K=I*\widetilde{K},
 \qquad \widetilde{K}[i,j]=K[-i,-j].
 $$</p>
+<p>To show this relationship, we use the definition of convolution:</p>
+<p>$$
+\begin{aligned}
+(I*\widetilde{K})[r,c]
+&amp;=\sum_{i,j}I[r-i,c-j]\widetilde{K}[i,j]\\
+&amp;=\sum_{i,j}I[r-i,c-j]K[-i,-j].
+\end{aligned}
+$$</p>
+<p>By changing the summation indices $u=-i$ and $v=-j$, we obtain:</p>
+<p>$$
+\begin{aligned}
+(I*\widetilde{K})[r,c]
+&amp;=\sum_{u,v}I[r+u,c+v]K[u,v]\\
+&amp;=(I\star K)[r,c].
+\end{aligned}
+$$</p>
+<p>Therefore,</p>
+<p>$$
+I\star K=I*\widetilde{K}.
+$$</p>
+<p>If the kernel satisfies $K[i,j]=K[-i,-j]$, then
+$\widetilde{K}=K$, and consequently:</p>
+<p>$$
+I\star K=I*K.
+$$</p>
 <p>For symmetric kernels, both operations are identical.</p>
 <p><strong>Convolution in deep learning</strong></p>
 <p>PyTorch (<code>nn.Conv2d</code>, <code>F.conv2d</code>) and Keras perform
@@ -7946,17 +7971,55 @@ Therefore, the expressive power remains unchanged.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.-Output-size-and-trainable-parameters">2. Output size and trainable parameters<a class="anchor-link" href="#2.-Output-size-and-trainable-parameters">¶</a></h3><p><strong>Output size</strong></p>
-<p>The effective kernel size with dilation $\delta$ is</p>
+<h3 id="2.-Output-size-and-trainable-parameters">2. Output size and trainable parameters<a class="anchor-link" href="#2.-Output-size-and-trainable-parameters">¶</a></h3><p>Assume a square input of size $W\times W$,
+a square kernel of size $k\times k$, standard convolution
+without groups, and one bias per output channel.
+We assume that the effective kernel fits within the padded input.</p>
+<p><strong>Output size</strong></p>
+<p>With dilation $\delta$, the kernel elements are located at positions</p>
+<p>$$
+0,\delta,2\delta,\ldots,(k-1)\delta.
+$$</p>
+<p>There are $k-1$ intervals of length $\delta$ between
+the kernel elements. Therefore, the effective kernel size is</p>
 <p>$$
 k_{\text{eff}}=\delta(k-1)+1.
 $$</p>
-<p>The padded input has size $W+2p$. Since the kernel moves
-by $s$ positions, the output size is</p>
+<p>The padded input has size $W+2p$.
+Since the kernel moves by $s$ positions, its possible
+starting positions are</p>
 <p>$$
+0,s,2s,\ldots,ns.
+$$</p>
+<p>The kernel must fit entirely inside the padded input.
+Therefore,</p>
+<p>$$
+ns+k_{\text{eff}}\leq W+2p.
+$$</p>
+<p>Rearranging gives</p>
+<p>$$
+n\leq\frac{W+2p-k_{\text{eff}}}{s}.
+$$</p>
+<p>Since the number of shifts must be an integer,</p>
+<p>$$
+n_{\max}=
+\left\lfloor
+\frac{W+2p-k_{\text{eff}}}{s}
+\right\rfloor.
+$$</p>
+<p>Including the initial position of the kernel,
+the output size is</p>
+<p>$$
+\begin{aligned}
 W_{\text{out}}
-=\left\lfloor\frac{W+2p-k_{\text{eff}}}{s}\right\rfloor+1
-=\left\lfloor\frac{W+2p-\delta(k-1)-1}{s}\right\rfloor+1.
+&amp;=n_{\max}+1\\
+&amp;=\left\lfloor
+\frac{W+2p-k_{\text{eff}}}{s}
+\right\rfloor+1\\
+&amp;=\left\lfloor
+\frac{W+2p-\delta(k-1)-1}{s}
+\right\rfloor+1.
+\end{aligned}
 $$</p>
 <p><strong>Trainable parameters</strong></p>
 <p>Each of the $C_{\text{out}}$ output channels has
@@ -7965,16 +8028,58 @@ $C_{\text{in}}$ kernels of size $k\times k$ and one bias:</p>
 P_{\text{conv}}=C_{\text{out}}(C_{\text{in}}k^2+1).
 $$</p>
 <p><strong>Comparison with a dense layer</strong></p>
-<p>For a square input, the equivalent dense layer has
-$W^2C_{\text{in}}$ inputs and $W_{\text{out}}^2C_{\text{out}}$
-outputs. Including biases,</p>
+<p>For a square input of size $W \times W$ with $C_{\text{in}}$
+channels, the total number of input elements is</p>
 <p>$$
-P_{\text{dense}}
-=W_{\text{out}}^2C_{\text{out}}(W^2C_{\text{in}}+1).
+N_{\text{in}}=W^2C_{\text{in}}.
 $$</p>
-<p>Convolution requires fewer parameters due to local connectivity
-and weight sharing. Its parameter count is independent of
-the input spatial size.</p>
+<p>Similarly, the total number of output elements is</p>
+<p>$$
+N_{\text{out}}=W_{\text{out}}^2C_{\text{out}}.
+$$</p>
+<p>In a dense layer, every input element is connected to every
+output neuron. The transformation is given by</p>
+<p>$$
+y=Ax+b,
+$$</p>
+<p>where the weight matrix and bias vector have dimensions</p>
+<p>$$
+A\in\mathbb{R}^{N_{\text{out}}\times N_{\text{in}}},
+\qquad
+b\in\mathbb{R}^{N_{\text{out}}}.
+$$</p>
+<p>Therefore, the total number of trainable parameters is</p>
+<p>$$
+\begin{aligned}
+P_{\text{dense}}
+&amp;=N_{\text{out}}N_{\text{in}}+N_{\text{out}}\\
+&amp;=N_{\text{out}}(N_{\text{in}}+1)\\
+&amp;=W_{\text{out}}^2C_{\text{out}}
+(W^2C_{\text{in}}+1).
+\end{aligned}
+$$</p>
+<p>Comparing both layers:</p>
+<p>$$
+P_{\text{conv}}=C_{\text{out}}(C_{\text{in}}k^2+1),
+$$</p>
+<p>$$
+P_{\text{dense}}=W_{\text{out}}^2C_{\text{out}}
+(W^2C_{\text{in}}+1).
+$$</p>
+<p>The convolutional layer typically requires significantly
+fewer parameters due to two properties:</p>
+<ul>
+<li><p><strong>Local connectivity:</strong> each output element depends only
+on a local region of the input rather than the entire input.</p>
+</li>
+<li><p><strong>Weight sharing:</strong> the same kernel weights are reused
+at every spatial position.</p>
+</li>
+</ul>
+<p>Therefore, the number of trainable parameters in a
+convolutional layer is independent of the spatial input
+and output sizes, whereas the number of parameters in
+a dense layer depends on both.</p>
 </div>
 </div>
 </div>
@@ -8006,42 +8111,142 @@ S_x=
 -2&amp;0&amp;2\\
 -1&amp;0&amp;1
 \end{bmatrix},
-\qquad S_y=S_x^T.
+\qquad
+S_y=S_x^T=
+\begin{bmatrix}
+-1&amp;-2&amp;-1\\
+0&amp;0&amp;0\\
+1&amp;2&amp;1
+\end{bmatrix}.
 $$</p>
 <p>It combines differentiation in one direction with smoothing
 in the perpendicular direction.</p>
+<p>The Sobel kernel can be decomposed as</p>
 <p>$$
-g_x=I\star S_x,\qquad g_y=I\star S_y.
+S_x=
+\begin{bmatrix}
+1\\
+2\\
+1
+\end{bmatrix}
+\begin{bmatrix}
+-1&amp;0&amp;1
+\end{bmatrix}.
+$$</p>
+<p>The kernel $[-1,0,1]$ performs horizontal differentiation,
+while $[1,2,1]^T$ performs vertical smoothing.
+For $S_y$, these directions are reversed.</p>
+<p>The horizontal and vertical gradient components are</p>
+<p>$$
+g_x=I\star S_x,
+\qquad
+g_y=I\star S_y.
 $$</p>
 <p>The gradient magnitude and unsigned orientation are</p>
 <p>$$
-m=\sqrt{g_x^2+g_y^2},\qquad
+m=\sqrt{g_x^2+g_y^2},
+\qquad
 \theta=\operatorname{atan2}(g_y,g_x)\bmod\pi.
 $$</p>
+<p>The gradient magnitude describes the strength of the local
+intensity change, while the orientation describes its direction.</p>
+<p>Using unsigned orientations, $\theta\in[0,\pi)$, means that
+opposite gradient directions are treated as equivalent.</p>
 <p><strong>HOG descriptor</strong></p>
 <ol>
-<li>Compute gradients using the central difference kernel $[-1,0,1]$.</li>
-<li>Divide the image into small cells.</li>
-<li>Build orientation histograms in each cell, weighting each
-vote by its gradient magnitude.</li>
-<li>Group neighbouring cells into overlapping blocks and apply
-L2-Hys normalisation (normalise, clip, renormalise).</li>
-<li>Concatenate all normalised blocks into a feature vector.</li>
+<li><p>Compute gradients using the central difference kernel
+$[-1,0,1]$ and calculate their magnitudes and orientations.</p>
+</li>
+<li><p>Divide the image into small cells.</p>
+</li>
+<li><p>Build orientation histograms in each cell, weighting each
+vote by its gradient magnitude.</p>
+</li>
+<li><p>Group neighbouring cells into overlapping blocks and apply
+L2-Hys normalisation (normalise, clip, renormalise).</p>
+</li>
+<li><p>Concatenate all normalised blocks into a feature vector.</p>
+</li>
 </ol>
 <p><strong>Photometric invariance</strong></p>
-<p>HOG is invariant to intensity transformations $I'=aI+\beta$,
-$a\neq0$ (up to the normalisation regulariser):</p>
+<p>HOG is invariant to intensity transformations</p>
+<p>$$
+I'=aI+\beta,\qquad a\neq0,
+$$</p>
+<p>up to the normalisation regulariser.</p>
 <ul>
-<li>Brightness: differentiation removes $\beta$.</li>
-<li>Contrast: normalisation removes $|a|$.</li>
-<li>Contrast inversion: unsigned orientations ignore a reversal by $\pi$.</li>
+<li><strong>Brightness:</strong> differentiation removes $\beta$.</li>
+<li><strong>Contrast:</strong> normalisation removes $|a|$.</li>
+<li><strong>Contrast inversion:</strong> unsigned orientations ignore
+a reversal by $\pi$.</li>
 </ul>
-<p>It is approximately invariant to slowly varying illumination.</p>
+<p>To justify these properties, consider the gradient of
+the transformed image.</p>
+<p>Since $\beta$ is constant, we obtain</p>
+<p>$$
+\begin{aligned}
+\nabla I'
+&amp;=\nabla(aI+\beta)\\
+&amp;=a\nabla I+\nabla\beta\\
+&amp;=a\nabla I.
+\end{aligned}
+$$</p>
+<p>Therefore, the additive brightness term disappears.</p>
+<p>The gradient components become</p>
+<p>$$
+g_x'=ag_x,\qquad g_y'=ag_y.
+$$</p>
+<p>The gradient magnitude becomes</p>
+<p>$$
+\begin{aligned}
+m'
+&amp;=\sqrt{(ag_x)^2+(ag_y)^2}\\
+&amp;=\sqrt{a^2(g_x^2+g_y^2)}\\
+&amp;=|a|\sqrt{g_x^2+g_y^2}\\
+&amp;=|a|m.
+\end{aligned}
+$$</p>
+<p>Consequently, the histogram vector $v$ is transformed into</p>
+<p>$$
+v'=|a|v.
+$$</p>
+<p>Ignoring the normalisation regulariser and assuming a
+non-zero histogram vector, L2 normalisation gives</p>
+<p>$$
+\begin{aligned}
+\frac{v'}{\|v'\|_2}
+&amp;=\frac{|a|v}{\||a|v\|_2}\\
+&amp;=\frac{|a|v}{|a|\|v\|_2}\\
+&amp;=\frac{v}{\|v\|_2}.
+\end{aligned}
+$$</p>
+<p>Thus, normalisation removes the effect of contrast scaling.</p>
+<p>If $a&lt;0$, the gradient direction is reversed by $\pi$.
+However, since HOG uses unsigned orientations,</p>
+<p>$$
+(\theta+\pi)\bmod\pi=\theta\bmod\pi.
+$$</p>
+<p>Therefore, contrast inversion does not change the
+unsigned gradient orientation.</p>
+<p>HOG is also approximately invariant to slowly varying
+illumination due to local gradient computation and
+block normalisation.</p>
 <p><strong>Geometric invariance</strong></p>
 <ul>
-<li>Small translations: approximately invariant due to cell pooling.</li>
-<li>Large translations, rotations and scaling: not invariant
-due to the fixed cell grid and orientation bins.</li>
+<li><p><strong>Small translations:</strong> approximately invariant due to
+cell pooling. Small changes in gradient positions within
+a cell have a limited effect on the orientation histogram.</p>
+</li>
+<li><p><strong>Large translations:</strong> not invariant because gradients
+move between cells of the fixed spatial grid.</p>
+</li>
+<li><p><strong>Rotations:</strong> not invariant because rotation changes
+gradient orientations and their spatial distribution.</p>
+</li>
+<li><p><strong>Scaling:</strong> not invariant because changing the image scale
+changes the distribution of gradients relative to the
+fixed cell grid.</p>
+</li>
 </ul>
 </div>
 </div>
@@ -8658,10 +8863,14 @@ Epoch 5: loss = 0.6663
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>HOG + SVM achieved a higher test accuracy (84%) than the CNN
-(78%), while the CNN had a slightly shorter training time
-(8.83 s vs. 9.77 s). The lower CNN accuracy may be related
-to the small training dataset and limited number of epochs.</p>
+<p>HOG + SVM achieved a higher test accuracy (84%) than the
+CNN (78%) and required less training time.</p>
+<p>The lower CNN accuracy may be related to the small
+training dataset and limited number of epochs.
+The confusion matrix shows that the CNN mainly struggles
+to distinguish visually similar clothing classes.</p>
+<p>Under the experimental conditions, HOG + SVM performed
+better in terms of both accuracy and training time.</p>
 </div>
 </div>
 </div>
@@ -8828,7 +9037,7 @@ can be overconfident when distinguishing visually similar items.</p>
 <li>Shirt classified as T-shirt/top (20 cases).</li>
 </ul>
 <p>The Shirt class is the most difficult to classify, with only
-19 out of 90 images correctly classified.</p>
+19 out of 97 images correctly classified.</p>
 <p><strong>Augmentation ablation</strong></p>
 <ul>
 <li>With augmentation: 78.00%.</li>
