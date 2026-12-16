@@ -7847,30 +7847,25 @@ a.anchor-link {
 <p>$$
 P(t \in D) = \frac{\mathrm{df}_t}{N}.
 $$</p>
-<p>In information theory, the self-information (surprisal) of an event $E$ is $-\log P(E)$. For the event that a random document contains term $t$, this gives the inverse document frequency (IDF):</p>
+<p>In information theory, the self-information (surprisal) of an event $E$ is $-\log P(E)$. Applying this to the event that a random document contains term $t$ gives the inverse document frequency (IDF):</p>
 <p>$$
 \mathrm{idf}_t = -\log P(t \in D) = \log\!\left(\frac{N}{\mathrm{df}_t}\right).
 $$</p>
-<p>Multiplying local term salience $\mathrm{tf}_{t,d}$ by the global informativeness $\mathrm{idf}_t$ yields the TF-IDF weight:</p>
+<p>Multiplying local term salience $\mathrm{tf}_{t,d}$ by global informativeness $\mathrm{idf}_t$ yields the TF-IDF weight:</p>
 <p>$$
 w_{t,d} = \mathrm{tf}_{t,d} \cdot \log\!\left(\frac{N}{\mathrm{df}_t}\right).
 $$</p>
 <p><strong>Information-theoretic reading</strong></p>
 <ul>
-<li><strong>Self-information:</strong> $\log(N / \mathrm{df}_t) = -\log P(t \in D)$ measures how surprising it is to see term $t$ in a document. Rare terms ($\mathrm{df}_t \ll N$) have high information content and strongly indicate the topic, whereas terms appearing in every document ($\mathrm{df}_t = N$) give $\log 1 = 0$.</li>
-<li><strong>Entropy reduction (KL divergence):</strong> Before seeing any word, a uniformly chosen document has prior $P(d) = 1/N$. After observing $t \in D$, the posterior is uniform over the $\mathrm{df}_t$ documents containing $t$, i.e. $P(d \mid t \in D) = 1/\mathrm{df}_t$. The KL divergence between posterior and prior is</li>
+<li><strong>Self-information (surprisal):</strong> $\log(N / \mathrm{df}_t) = -\log P(t \in D)$ measures how surprising it is to observe term $t$ in a random document.</li>
+<li><strong>Boundary cases:</strong> A term appearing in every document ($\mathrm{df}_t = N$) gives $\log 1 = 0$ (carries no discriminative information), whereas a term appearing in only one document ($\mathrm{df}_t = 1$) receives the maximum weight $\log N$.</li>
+<li><strong>Additivity of the logarithm:</strong> For independent term occurrences, self-information is additive: $-\log P(t_1, t_2) = \mathrm{idf}_{t_1} + \mathrm{idf}_{t_2}$. Using a logarithm makes summing weights over matching terms meaningful.</li>
 </ul>
-<p>$$
-D_{\mathrm{KL}}\bigl(P(D \mid t \in D) \parallel P(D)\bigr)
-= \sum_{d \ni t} \frac{1}{\mathrm{df}_t} \log\!\left(\frac{1/\mathrm{df}_t}{1/N}\right)
-= \log\!\left(\frac{N}{\mathrm{df}_t}\right).
-$$</p>
-<p>Thus $\mathrm{idf}_t$ is the exact reduction in uncertainty about which document was drawn once term $t$ is observed.</p>
 <p><strong>Why raw term frequency alone is a poor weighting</strong></p>
 <ul>
 <li><strong>Common words dominate:</strong> Frequent function words (<em>the</em>, <em>and</em>, <em>of</em>) appear in almost every document and carry large raw counts, drowning out rare topical keywords in similarity calculations. IDF down-weights them automatically.</li>
 <li><strong>Document length bias:</strong> Longer documents naturally have larger raw counts for all terms, even if they are no more relevant to a topic than shorter documents.</li>
-<li><strong>Diminishing returns:</strong> A word appearing 20 times in a document is usually not 20 times more topically relevant than one appearing once or twice, which is why sublinear term frequencies (such as $1 + \log f_{t,d}$) are often used.</li>
+<li><strong>Diminishing returns:</strong> A word appearing 20 times in a document is usually not 20 times more topically relevant than one appearing once or twice, which is why sublinear term frequencies (such as $1 + \log \mathrm{tf}_{t,d}$) are often used.</li>
 </ul>
 </div>
 </div>
@@ -7902,7 +7897,7 @@ $$</p>
 <p>$$
 P(\theta_c \mid \mathcal{D}_c) \propto P(\mathcal{D}_c \mid \theta_c) P(\theta_c) \propto \prod_{t=1}^{|V|} \theta_{t|c}^{n_{t,c} + \alpha}.
 $$</p>
-<p>To find the MAP estimate, we maximise the log-posterior subject to $\sum_{t=1}^{|V|} \theta_{t|c} = 1$ using the Lagrangian:</p>
+<p>To find the MAP estimate, we maximise the concave log-posterior subject to $\sum_{t=1}^{|V|} \theta_{t|c} = 1$ using the Lagrangian:</p>
 <p>$$
 \mathcal{L}(\theta_c, \lambda) = \sum_{t=1}^{|V|} (n_{t,c} + \alpha) \log \theta_{t|c} - \lambda \left(\sum_{t=1}^{|V|} \theta_{t|c} - 1\right).
 $$</p>
@@ -7922,13 +7917,13 @@ $$</p>
 <p>$$
 \hat{\theta}_{t|c} = \frac{n_{t,c} + \alpha}{\sum_{t'=1}^{|V|} n_{t',c} + \alpha |V|}.
 $$</p>
-<p>Because $\frac{\partial^2 \mathcal{L}}{\partial \theta_{t|c}^2} = -\frac{n_{t,c} + \alpha}{\theta_{t|c}^2} &lt; 0$, this stationary point is the unique global maximum.</p>
 <p><strong>Linearity of the decision rule</strong></p>
-<p>For a test document $x$, the multinomial factor $\frac{n_d!}{\prod_t x_t!}$ does not depend on $c$ and cancels in Bayes' rule:</p>
+<p>For a test document $x$, the multinomial factor $\frac{n_d!}{\prod_t x_t!}$ does not depend on $c$ and cancels in Bayes' rule, so $P(c \mid x) \propto P(c) \prod_{t=1}^{|V|} \hat{\theta}_{t|c}^{x_t}$.</p>
+<p>Taking logarithms turns the product into a linear function of $x$:</p>
 <p>$$
-P(c \mid x)
-= \frac{P(c)\prod_{t=1}^{|V|} \hat{\theta}_{t|c}^{x_t}}{\sum_{c'} P(c')\prod_{t=1}^{|V|} \hat{\theta}_{t|c'}^{x_t}}
-= \frac{\exp(w_c^\top x + b_c)}{\sum_{c'} \exp(w_{c'}^\top x + b_{c'})},
+\log\!\left(P(c) \prod_{t=1}^{|V|} \hat{\theta}_{t|c}^{x_t}\right)
+= \log P(c) + \sum_{t=1}^{|V|} x_t \log \hat{\theta}_{t|c}
+= w_c^\top x + b_c,
 $$</p>
 <p>where</p>
 <p>$$
@@ -7936,11 +7931,14 @@ w_{c,t} = \log \hat{\theta}_{t|c},
 \qquad
 b_c = \log P(c).
 $$</p>
-<p>Taking logarithms, the predicted class is</p>
+<p>Therefore, the predicted class is</p>
 <p>$$
 \hat{c} = \arg\max_c \bigl(w_c^\top x + b_c\bigr),
 $$</p>
-<p>which is linear in the word-count vector $x$.</p>
+<p>which is linear in the word-count vector $x$. Exponentiating and normalising across classes gives the exact softmax form:</p>
+<p>$$
+P(c \mid x) = \frac{\exp(w_c^\top x + b_c)}{\sum_{c'} \exp(w_{c'}^\top x + b_{c'})}.
+$$</p>
 <p><strong>Comparison with logistic regression</strong></p>
 <p>Both Multinomial Naïve Bayes and multinomial logistic regression use the exact same linear softmax form for $P(c \mid x)$, but they estimate $(w_c, b_c)$ differently:</p>
 <ul>
@@ -7965,7 +7963,7 @@ $$</p>
 <p>$$
 J(v_w) = \log \sigma(v_c^\top v_w) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n}\!\left[\log \sigma(-v_{w_i}^\top v_w)\right],
 $$</p>
-<p>where $\sigma(z) = \frac{1}{1 + e^{-z}}$ is the logistic sigmoid, which satisfies $\sigma(-z) = 1 - \sigma(z)$ and $\sigma'(z) = \sigma(z)(1 - \sigma(z))$.</p>
+<p>where $\sigma(z) = \frac{1}{1 + e^{-z}}$ is the logistic sigmoid, satisfying $\sigma(-z) = 1 - \sigma(z)$ and $\sigma'(z) = \sigma(z)(1 - \sigma(z))$.</p>
 <p><strong>Gradient with respect to $v_w$</strong></p>
 <p>First, differentiate the two scalar log-sigmoid terms:</p>
 <p>$$
@@ -7974,40 +7972,38 @@ $$</p>
 <p>$$
 \frac{d}{dz}\log\sigma(-z) = \frac{-\sigma(-z)(1 - \sigma(-z))}{\sigma(-z)} = -(1 - \sigma(-z)) = -\sigma(z).
 $$</p>
-<p>Using the chain rule with $\nabla_{v_w}(v_u^\top v_w) = v_u$ and moving the gradient inside the finite expectation by linearity:</p>
+<p>Using the chain rule with $\nabla_{v_w}(v_u^\top v_w) = v_u$ and linearity of expectation:</p>
 <p>$$
 \nabla_{v_w} J(v_w)
 = \bigl(1 - \sigma(v_c^\top v_w)\bigr) v_c
 - \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n}\!\left[\sigma(v_{w_i}^\top v_w)\, v_{w_i}\right].
 $$</p>
-<p>For a single sampled set of $k$ negatives $w_1, \dots, w_k \sim P_n$, the stochastic gradient is</p>
-<p>$$
-\nabla_{v_w} \hat{J}(v_w)
-= \bigl(1 - \sigma(v_c^\top v_w)\bigr) v_c
-- \sum_{i=1}^{k} \sigma(v_{w_i}^\top v_w)\, v_{w_i}.
-$$</p>
-<p>In gradient ascent, the first term pulls $v_w$ toward the true context vector $v_c$, while the second term pushes $v_w$ away from the negative sample vectors $v_{w_i}$.</p>
+<p>In SGD, the expectation is approximated by $k$ drawn negative samples $w_1, \dots, w_k \sim P_n$: gradient ascent pulls $v_w$ toward the true context vector $v_c$ with weight $1 - \sigma(v_c^\top v_w)$ and pushes it away from each negative vector $v_{w_i}$ with weight $\sigma(v_{w_i}^\top v_w)$.</p>
 <p><strong>Why SGNS approximates a shifted PMI factorisation</strong></p>
-<p>Let $\#(w, c)$ be the number of times pair $(w, c)$ occurs in a corpus of $|D|$ observed pairs, and let $\#(w) = \sum_c \#(w, c)$ and $\#(c) = \sum_w \#(w, c)$. Summing the expected SGNS objective over all observed pairs in the corpus gives</p>
+<p>Let $\#(w, c)$ be the count of observed pair $(w, c)$ in a corpus of $|D|$ pairs, with marginals $\#(w) = \sum_c \#(w, c)$ and $\#(c) = \sum_w \#(w, c)$. Across the corpus, pair $(w, c)$ appears:</p>
+<ul>
+<li>$\#(w, c)$ times as a positive pair, and</li>
+<li>$k\,\#(w)\,P_n(c)$ times in expectation as a negative pair.</li>
+</ul>
+<p>Thus, the part of the corpus objective depending on the score $s = v_c^\top v_w$ is</p>
 <p>$$
-\mathcal{L} = \sum_{w \in V} \sum_{c \in V} \Bigl[\#(w, c) \log \sigma(s_{w,c}) + k\,\#(w)\,P_n(c) \log \sigma(-s_{w,c})\Bigr],
+\ell_{w,c}(s) = \#(w, c) \log \sigma(s) + k\,\#(w)\,P_n(c) \log \sigma(-s).
 $$</p>
-<p>where $s_{w,c} = v_c^\top v_w$.</p>
-<p>If each score $s_{w,c}$ could be chosen independently, setting $\frac{\partial \mathcal{L}}{\partial s_{w,c}} = 0$ yields</p>
+<p>If each score $s$ could be chosen freely, setting $\frac{d\ell_{w,c}}{ds} = 0$ gives</p>
 <p>$$
-\#(w, c)\bigl(1 - \sigma(s_{w,c})\bigr) - k\,\#(w)\,P_n(c)\,\sigma(s_{w,c}) = 0.
+\#(w, c)\bigl(1 - \sigma(s)\bigr) - k\,\#(w)\,P_n(c)\,\sigma(s) = 0.
 $$</p>
-<p>Rearranging gives</p>
+<p>Rearranging and using $\frac{\sigma(s)}{1 - \sigma(s)} = e^s$:</p>
 <p>$$
-\frac{\sigma(s_{w,c})}{1 - \sigma(s_{w,c})} = e^{s_{w,c}} = \frac{\#(w, c)}{k\,\#(w)\,P_n(c)}.
+e^{s} = \frac{\#(w, c)}{k\,\#(w)\,P_n(c)}.
 $$</p>
-<p>Taking logarithms and using the unigram noise distribution $P_n(c) = \#(c)/|D|$:</p>
+<p>Taking logarithms with the unigram noise distribution $P_n(c) = \#(c)/|D|$:</p>
 <p>$$
 v_c^\top v_w
 = \log\!\left(\frac{\#(w, c)/|D|}{\bigl(\#(w)/|D|\bigr)\bigl(\#(c)/|D|\bigr)}\right) - \log k
 = \mathrm{PMI}(w, c) - \log k.
 $$</p>
-<p>Because the embeddings have dimension $d \ll |V|$, the matrix of inner products has rank at most $d$. SGNS therefore implicitly performs a low-rank factorisation of the shifted PMI matrix $\mathrm{PMI}(w, c) - \log k$.</p>
+<p>Because the embeddings have dimension $d \ll |V|$, the matrix of inner products has rank at most $d$. SGNS therefore implicitly approximates a low-rank factorisation of the shifted PMI matrix $\mathrm{PMI}(w, c) - \log k$.</p>
 </div>
 </div>
 </div>
